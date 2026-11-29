@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Meshy Agent at PRINT/LAB Expo 2027 — Hold your idea.</title>
+<meta name="description" content="Talk to Meshy Agent, watch your idea print layer by layer, and take home a free mini. Booth B07, Shenzhen World Hall 6, Mar 18–20, 2027." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Meshy.ai — home"><img src="./assets/meshy-logo.svg" alt="Meshy.ai" width="129" height="40" /></a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#demo">Live demo</a>
+    <a href="#how">How it works</a>
+    <a href="#booth">At the booth</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <a class="btn btn-ink nav-cta" href="#visit">Reserve<span class="hide-sm">&nbsp;a print slot</span></a>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <picture class="hero-bg">
+      <source media="(max-width: 760px)" srcset="./assets/hero-1200.jpg" />
+      <img src="./assets/hero-2400.jpg" alt="A tiny blue dragon guarding a teacup, half printed in PLA and half still a glowing wireframe as Meshy Agent generates it" width="2400" height="1610" fetchpriority="high" />
+    </picture>
+    <div class="hero-copy">
+      <div class="prompt" aria-label="Example Meshy Agent prompt">
+        <span class="prompt-tag mono">MESHY AGENT</span>
+        <span class="prompt-text mono">a tiny dragon guarding a teacup<i class="caret"></i></span>
+        <a class="prompt-send" href="#demo" aria-label="Try it in the live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <h1>Hold your<br/><em>idea.</em></h1>
+      <p class="lede">Describe it in a sentence. Meshy Agent generates a print-ready 3D model — and our printers make it real, right at the booth.</p>
+      <dl class="event-meta mono">
+        <div><dt>EVENT</dt><dd>PRINT/LAB Expo 2027</dd></div>
+        <div><dt>DATE</dt><dd>Mar 18–20</dd></div>
+        <div><dt>BOOTH</dt><dd>Hall 6 · B07</dd></div>
+      </dl>
+      <div class="hero-actions">
+        <a class="btn btn-blue" href="#visit">Reserve a print slot →</a>
+        <a class="btn btn-ghost" href="#demo">Try the live demo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="demo" id="demo">
+    <div class="section-head">
+      <p class="mono eyebrow">FIG. 01 — FROM PROMPT TO PRINT</p>
+      <h2>Pick a prompt.<br/>Watch it print.</h2>
+      <p class="section-lede">The same thing you'll see at the booth: the Agent answers, checks printability, then the model builds up layer by layer — solid below the line, still generating above it.</p>
+    </div>
+    <div class="stage" id="stage">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <div class="stage-head mono">
+        <span>MESHY AGENT · LIVE</span>
+        <span class="live"><i></i> LIVE DEMO</span>
+      </div>
+
+      <div class="chat" id="chat" aria-live="polite">
+        <div class="chat-log" id="chatLog"></div>
+      </div>
+
+      <canvas id="scene" aria-label="3D model printing layer by layer"></canvas>
+
+      <ul class="checks mono" id="checks">
+        <li data-k="wall"><b></b>WALL THICKNESS<span>—</span></li>
+        <li data-k="sup"><b></b>SUPPORTS<span>—</span></li>
+        <li data-k="exp"><b></b>EXPORT<span>—</span></li>
+      </ul>
+
+      <div class="scrub">
+        <div class="dock-prompts">
+          <span class="mono dock-k">TRY</span>
+          <div class="chips" id="chips" role="group" aria-label="Try a prompt"></div>
+        </div>
+        <div class="scrub-read mono">
+          <span>LAYER <b id="layerNow">0</b> / <b id="layerAll">0</b></span>
+          <span>Z <b id="zNow">0.0</b> mm</span>
+        </div>
+        <input type="range" id="layer" min="0" max="1000" value="0" aria-label="Scrub through print layers" />
+        <p class="scrub-hint mono">Drag to inspect any layer</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="how" id="how">
+    <div class="section-head">
+      <p class="mono eyebrow">FIG. 02 — WHAT MESHY AGENT DOES</p>
+      <h2>From a sentence to something you can hold.</h2>
+    </div>
+    <ol class="steps">
+      <li>
+        <span class="mono step-n">01</span>
+        <h3>Describe</h3>
+        <p>Say what you want, the way you'd tell a friend. No modeling skills, no blank viewport.</p>
+        <p class="mono step-eg">“a tiny dragon guarding a teacup”</p>
+      </li>
+      <li>
+        <span class="mono step-n">02</span>
+        <h3>Refine, in conversation</h3>
+        <p>Not quite right? Keep talking. The Agent remembers the model and changes only what you ask.</p>
+        <p class="mono step-eg">“make the wings bigger”</p>
+      </li>
+      <li>
+        <span class="mono step-n">03</span>
+        <h3>Make it printable</h3>
+        <p>The Agent checks wall thickness, adds supports where they're needed and exports STL or 3MF for your slicer.</p>
+        <p class="mono step-eg">WALL 1.2 mm ✓ · SUPPORTS ✓ · 3MF ✓</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- BOOTH -->
+  <section class="booth" id="booth">
+    <div class="section-head">
+      <p class="mono eyebrow">FIG. 03 — AT BOOTH B07</p>
+      <h2>Come with an idea.<br/>Leave holding it.</h2>
+    </div>
+    <div class="booth-grid">
+      <article class="card">
+        <p class="mono card-k">01 · ALL DAY</p>
+        <h3>Talk to Meshy Agent, live</h3>
+        <p>Grab a station and build your first model in under five minutes. Our team is on hand if you get stuck.</p>
+      </article>
+      <article class="card">
+        <p class="mono card-k">02 · EVERY 30 MIN</p>
+        <h3>Print a free mini</h3>
+        <p>Pick your favorite creation and we'll print a palm-sized version on the booth printers. Yours to take home.</p>
+      </article>
+      <article class="card">
+        <p class="mono card-k">03 · BRING A FILE</p>
+        <h3>30-second printability check</h3>
+        <p>Have a model that keeps failing? Bring it on a USB stick. The Agent will tell you why — and fix it.</p>
+      </article>
+      <figure class="card map" aria-label="Hall 6 map with Booth B07 highlighted">
+        <p class="mono card-k">HALL 6 · FLOOR PLAN</p>
+        <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+          <rect x="1" y="1" width="318" height="198" fill="none" stroke="#F3F1EA" stroke-opacity=".25"/>
+          <g fill="#F3F1EA" fill-opacity=".08">
+            <rect x="20" y="20" width="60" height="40"/><rect x="90" y="20" width="60" height="40"/><rect x="170" y="20" width="60" height="40"/><rect x="240" y="20" width="60" height="40"/>
+            <rect x="20" y="80" width="60" height="40"/><rect x="170" y="80" width="60" height="40"/><rect x="240" y="80" width="60" height="40"/>
+            <rect x="20" y="140" width="60" height="40"/><rect x="90" y="140" width="60" height="40"/><rect x="170" y="140" width="60" height="40"/>
+          </g>
+          <rect class="b07" x="90" y="80" width="60" height="40" fill="#2F55FF"/>
+          <text x="120" y="105" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="12" font-weight="600">B07</text>
+          <rect x="250" y="150" width="50" height="30" fill="none" stroke="#F3F1EA" stroke-opacity=".6" stroke-dasharray="3 3"/>
+          <text x="275" y="169" text-anchor="middle" fill="#F3F1EA" font-family="IBM Plex Mono" font-size="9">ENTRY</text>
+        </svg>
+        <figcaption class="mono">5 min walk from the Hall 6 north entrance</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- VISIT -->
+  <section class="visit" id="visit">
+    <div class="visit-info">
+      <p class="mono eyebrow">FIG. 04 — VISIT</p>
+      <h2>Hold your idea.<br/>Booth B07.</h2>
+      <dl class="spec mono">
+        <div><dt>EVENT</dt><dd>PRINT/LAB Expo 2027</dd></div>
+        <div><dt>DATE</dt><dd>Mar 18–20, 2027 · 10:00–18:00</dd></div>
+        <div><dt>VENUE</dt><dd>Shenzhen World Exhibition &amp; Convention Center, Hall 6</dd></div>
+        <div><dt>BOOTH</dt><dd>B07</dd></div>
+      </dl>
+    </div>
+    <form class="reserve" id="reserve" novalidate>
+      <p class="mono card-k">RESERVE A FREE PRINT SLOT</p>
+      <label>Your first name<input name="name" type="text" autocomplete="given-name" placeholder="Alex" required /></label>
+      <fieldset>
+        <legend>Pick a day</legend>
+        <div class="days">
+          <label><input type="radio" name="day" value="Mar 18" checked /><span>Thu<br/><b>18</b></span></label>
+          <label><input type="radio" name="day" value="Mar 19" /><span>Fri<br/><b>19</b></span></label>
+          <label><input type="radio" name="day" value="Mar 20" /><span>Sat<br/><b>20</b></span></label>
+        </div>
+      </fieldset>
+      <button class="btn btn-blue" type="submit">Reserve my slot →</button>
+      <p class="form-note mono">Demo only — nothing is sent anywhere.</p>
+      <div class="ticket" id="ticket" hidden>
+        <p class="mono card-k">YOUR SLOT</p>
+        <p class="ticket-name" id="ticketName"></p>
+        <p class="mono" id="ticketMeta"></p>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer class="foot mono">
+  <span>Meshy Agent · PRINT/LAB Expo 2027</span>
+  <span>Event details on this page are fictional — design test.</span>
+</footer>
+
+<script src="./app.js"></script>
+</body>
+</html>
