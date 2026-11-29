@@ -12,7 +12,7 @@ Event landing page for Meshy Agent at a (fictional) 3D-printing / maker expo —
 - **At the booth** — live Agent stations, free mini prints, printability check, hall map.
 - **Visit** — event details and a demo slot-reservation form (front-end only; nothing is sent).
 
-Responsive down to 390 px; respects `prefers-reduced-motion`.
+Three languages (EN / 中文 / 日本語) with CJK-specific typography; the choice is remembered. Responsive from 1920 down to 390 px (tablet gets its own stacked hero); respects `prefers-reduced-motion`.
 
 ## Notes
 

@@ -6,6 +6,9 @@ const H = 2.0;                 // model height in scene units
 const MM = 82;                 // physical height shown in UI
 const LAYER_MM = 0.2;
 const LAYERS = Math.round(MM / LAYER_MM);
+import { DICT, getLang, applyLang } from './i18n.js';
+let LANG = getLang(); applyLang(LANG);
+const T = () => DICT[LANG];
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- shapes: radius as f(t ∈ [0,1] height, θ) ---------- */
@@ -217,9 +220,9 @@ function setCheck(k, val) {
   li.classList.toggle('on', !!val); li.querySelector('span').textContent = val || '—';
 }
 
-let printing = null, progress = 0, runId = 0;
+let printing = null, progress = 0, runId = 0, current_s = null;
 const chipEls = SHAPES.map((s) => {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = '“' + s.prompt + '”';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = '“' + T().shapes[SHAPES.indexOf(s)].prompt + '”';
   b.setAttribute('aria-pressed', 'false'); b.onclick = () => run(s); ui.chips.appendChild(b); return b;
 });
 
@@ -228,16 +231,17 @@ async function run(s) {
   chipEls.forEach((c, i) => { c.disabled = true; c.setAttribute('aria-pressed', SHAPES[i] === s ? 'true' : 'false'); });
   ui.log.innerHTML = ''; ['wall', 'sup', 'exp'].forEach((k) => setCheck(k, ''));
   printing = null; progress = 0;
-  say('you', s.prompt);
+  const tx = T().shapes[SHAPES.indexOf(s)]; current_s = s;
+  say('you', tx.prompt);
   const t = say('agent', '<span class="typing"><i></i><i></i><i></i></span>');
   await wait(900); if (id !== runId) return;
   buildShape(s); setHeight(0);
-  t.innerHTML = `<span class="who">MESHY AGENT</span>${s.reply}`;
+  t.innerHTML = `<span class="who">MESHY AGENT</span>${tx.reply}`;
   await wait(700); setCheck('wall', s.wall);
-  await wait(450); setCheck('sup', s.sup);
+  await wait(450); setCheck('sup', tx.sup);
   await wait(450); setCheck('exp', s.exp);
   await wait(400); if (id !== runId) return;
-  say('agent', `Print-ready. Slicing into ${LAYERS} layers — printing now.`);
+  say('agent', T().printing(LAYERS));
   printing = { start: performance.now(), dur: reduceMotion ? 1 : 6500, id };
   chipEls.forEach((c) => (c.disabled = false));
 }
@@ -257,7 +261,7 @@ function frame() {
     progress = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; // easeInOut
     if (k >= 1) {
       printing = null; progress = 1;
-      say('agent', 'Done. Come pick up a real one at <b>Booth B07</b>.');
+      say('agent', T().done);
     }
   }
   if (current) setHeight(progress);
@@ -278,7 +282,17 @@ form.addEventListener('submit', (e) => {
   form.elements.name.classList.remove('err');
   const day = form.elements.day.value;
   const slot = ['10:30', '11:00', '13:30', '14:00', '15:30', '16:00'][name.length % 6];
-  document.getElementById('ticketName').textContent = name + ', you’re in.';
-  document.getElementById('ticketMeta').textContent = `${day.toUpperCase()} · ${slot} · BOOTH B07`;
+  document.getElementById('ticketName').textContent = T()['form.done'](name);
+  document.getElementById('ticketMeta').textContent = T()['form.meta'](T()['form.days'][['Mar 18','Mar 19','Mar 20'].indexOf(day)], slot);
   document.getElementById('ticket').hidden = false;
 });
+
+/* ---------- language switch ---------- */
+document.querySelectorAll('.lang [data-lang]').forEach((btn) => btn.addEventListener('click', () => {
+  if (btn.dataset.lang === LANG) return;
+  LANG = btn.dataset.lang; applyLang(LANG);
+  chipEls.forEach((c, i) => { c.textContent = '“' + T().shapes[i].prompt + '”'; });
+  const tk = document.getElementById('ticket');
+  if (!tk.hidden) form.requestSubmit();
+  run(current_s || SHAPES[0]);
+}));

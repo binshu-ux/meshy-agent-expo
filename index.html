@@ -7,19 +7,24 @@
 <meta name="description" content="Talk to Meshy Agent, watch your idea print layer by layer, and take home a free mini. Booth B07, Shenzhen World Hall 6, Mar 18–20, 2027." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
 <header class="nav">
   <a class="brand" href="#top" aria-label="Meshy.ai — home"><img src="./assets/meshy-logo.svg" alt="Meshy.ai" width="129" height="40" /></a>
   <nav class="nav-links" aria-label="Sections">
-    <a href="#demo">Live demo</a>
-    <a href="#how">How it works</a>
-    <a href="#booth">At the booth</a>
-    <a href="#visit">Visit</a>
+    <a href="#demo" data-i18n="nav.demo">Live demo</a>
+    <a href="#how" data-i18n="nav.how">How it works</a>
+    <a href="#booth" data-i18n="nav.booth">At the booth</a>
+    <a href="#visit" data-i18n="nav.visit">Visit</a>
   </nav>
-  <a class="btn btn-ink nav-cta" href="#visit">Reserve<span class="hide-sm">&nbsp;a print slot</span></a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+    <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
+  </div>
+  <a class="btn btn-ink nav-cta" href="#visit"><span data-i18n="nav.cta">Reserve</span><span class="hide-sm" data-i18n="nav.cta2">&nbsp;a print slot</span></a>
 </header>
 
 <main id="top">
@@ -32,19 +37,19 @@
     <div class="hero-copy">
       <div class="prompt" aria-label="Example Meshy Agent prompt">
         <span class="prompt-tag mono">MESHY AGENT</span>
-        <span class="prompt-text mono">a tiny dragon guarding a teacup<i class="caret"></i></span>
+        <span class="prompt-text mono"><span data-i18n="hero.prompt">a tiny dragon guarding a teacup</span><i class="caret"></i></span>
         <a class="prompt-send" href="#demo" aria-label="Try it in the live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
-      <h1>Hold your<br/><em>idea.</em></h1>
-      <p class="lede">Describe it in a sentence. Meshy Agent generates a print-ready 3D model — and our printers make it real, right at the booth.</p>
+      <h1 data-i18n="hero.h1">Hold your<br/><em>idea.</em></h1>
+      <p class="lede" data-i18n="hero.lede">Describe it in a sentence. Meshy Agent generates a print-ready 3D model — and our printers make it real, right at the booth.</p>
       <dl class="event-meta mono">
-        <div><dt>EVENT</dt><dd>PRINT/LAB Expo 2027</dd></div>
-        <div><dt>DATE</dt><dd>Mar 18–20</dd></div>
-        <div><dt>BOOTH</dt><dd>Hall 6 · B07</dd></div>
+        <div><dt data-i18n="k.event">EVENT</dt><dd>PRINT/LAB Expo 2027</dd></div>
+        <div><dt data-i18n="k.date">DATE</dt><dd data-i18n="hero.date">Mar 18–20</dd></div>
+        <div><dt data-i18n="k.booth">BOOTH</dt><dd data-i18n="hero.booth">Hall 6 · B07</dd></div>
       </dl>
       <div class="hero-actions">
-        <a class="btn btn-blue" href="#visit">Reserve a print slot →</a>
-        <a class="btn btn-ghost" href="#demo">Try the live demo</a>
+        <a class="btn btn-blue" href="#visit" data-i18n="cta.reserve">Reserve a print slot →</a>
+        <a class="btn btn-ghost" href="#demo" data-i18n="cta.demo">Try the live demo</a>
       </div>
     </div>
   </section>
@@ -52,15 +57,15 @@
   <!-- DEMO -->
   <section class="demo" id="demo">
     <div class="section-head">
-      <p class="mono eyebrow">FIG. 01 — FROM PROMPT TO PRINT</p>
-      <h2>Pick a prompt.<br/>Watch it print.</h2>
-      <p class="section-lede">The same thing you'll see at the booth: the Agent answers, checks printability, then the model builds up layer by layer — solid below the line, still generating above it.</p>
+      <p class="mono eyebrow" data-i18n="demo.eye">FIG. 01 — FROM PROMPT TO PRINT</p>
+      <h2 data-i18n="demo.h2">Pick a prompt.<br/>Watch it print.</h2>
+      <p class="section-lede" data-i18n="demo.lede">The same thing you'll see at the booth: the Agent answers, checks printability, then the model builds up layer by layer — solid below the line, still generating above it.</p>
     </div>
     <div class="stage" id="stage">
       <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
       <div class="stage-head mono">
         <span>MESHY AGENT · LIVE</span>
-        <span class="live"><i></i> LIVE DEMO</span>
+        <span class="live"><i></i> <span data-i18n="demo.live">LIVE DEMO</span></span>
       </div>
 
       <div class="chat" id="chat" aria-live="polite">
@@ -70,22 +75,22 @@
       <canvas id="scene" aria-label="3D model printing layer by layer"></canvas>
 
       <ul class="checks mono" id="checks">
-        <li data-k="wall"><b></b>WALL THICKNESS<span>—</span></li>
-        <li data-k="sup"><b></b>SUPPORTS<span>—</span></li>
-        <li data-k="exp"><b></b>EXPORT<span>—</span></li>
+        <li data-k="wall"><b></b><em data-i18n="chk.wall">WALL THICKNESS</em><span>—</span></li>
+        <li data-k="sup"><b></b><em data-i18n="chk.sup">SUPPORTS</em><span>—</span></li>
+        <li data-k="exp"><b></b><em data-i18n="chk.exp">EXPORT</em><span>—</span></li>
       </ul>
 
       <div class="scrub">
         <div class="dock-prompts">
-          <span class="mono dock-k">TRY</span>
+          <span class="mono dock-k" data-i18n="demo.try">TRY</span>
           <div class="chips" id="chips" role="group" aria-label="Try a prompt"></div>
         </div>
         <div class="scrub-read mono">
-          <span>LAYER <b id="layerNow">0</b> / <b id="layerAll">0</b></span>
+          <span><span data-i18n="demo.layer">LAYER</span> <b id="layerNow">0</b> / <b id="layerAll">0</b></span>
           <span>Z <b id="zNow">0.0</b> mm</span>
         </div>
         <input type="range" id="layer" min="0" max="1000" value="0" aria-label="Scrub through print layers" />
-        <p class="scrub-hint mono">Drag to inspect any layer</p>
+        <p class="scrub-hint mono" data-i18n="demo.hint">Drag to inspect any layer</p>
       </div>
     </div>
   </section>
@@ -93,27 +98,27 @@
   <!-- HOW -->
   <section class="how" id="how">
     <div class="section-head">
-      <p class="mono eyebrow">FIG. 02 — WHAT MESHY AGENT DOES</p>
-      <h2>From a sentence to something you can hold.</h2>
+      <p class="mono eyebrow" data-i18n="how.eye">FIG. 02 — WHAT MESHY AGENT DOES</p>
+      <h2 data-i18n="how.h2">From a sentence to something you can hold.</h2>
     </div>
     <ol class="steps">
       <li>
         <span class="mono step-n">01</span>
-        <h3>Describe</h3>
-        <p>Say what you want, the way you'd tell a friend. No modeling skills, no blank viewport.</p>
-        <p class="mono step-eg">“a tiny dragon guarding a teacup”</p>
+        <h3 data-i18n="how.1t">Describe</h3>
+        <p data-i18n="how.1p">Say what you want, the way you'd tell a friend. No modeling skills, no blank viewport.</p>
+        <p class="mono step-eg" data-i18n="how.1e">“a tiny dragon guarding a teacup”</p>
       </li>
       <li>
         <span class="mono step-n">02</span>
-        <h3>Refine, in conversation</h3>
-        <p>Not quite right? Keep talking. The Agent remembers the model and changes only what you ask.</p>
-        <p class="mono step-eg">“make the wings bigger”</p>
+        <h3 data-i18n="how.2t">Refine, in conversation</h3>
+        <p data-i18n="how.2p">Not quite right? Keep talking. The Agent remembers the model and changes only what you ask.</p>
+        <p class="mono step-eg" data-i18n="how.2e">“make the wings bigger”</p>
       </li>
       <li>
         <span class="mono step-n">03</span>
-        <h3>Make it printable</h3>
-        <p>The Agent checks wall thickness, adds supports where they're needed and exports STL or 3MF for your slicer.</p>
-        <p class="mono step-eg">WALL 1.2 mm ✓ · SUPPORTS ✓ · 3MF ✓</p>
+        <h3 data-i18n="how.3t">Make it printable</h3>
+        <p data-i18n="how.3p">The Agent checks wall thickness, adds supports where they're needed and exports STL or 3MF for your slicer.</p>
+        <p class="mono step-eg" data-i18n="how.3e">WALL 1.2 mm ✓ · SUPPORTS ✓ · 3MF ✓</p>
       </li>
     </ol>
   </section>
@@ -121,27 +126,27 @@
   <!-- BOOTH -->
   <section class="booth" id="booth">
     <div class="section-head">
-      <p class="mono eyebrow">FIG. 03 — AT BOOTH B07</p>
-      <h2>Come with an idea.<br/>Leave holding it.</h2>
+      <p class="mono eyebrow" data-i18n="booth.eye">FIG. 03 — AT BOOTH B07</p>
+      <h2 data-i18n="booth.h2">Come with an idea.<br/>Leave holding it.</h2>
     </div>
     <div class="booth-grid">
       <article class="card">
-        <p class="mono card-k">01 · ALL DAY</p>
-        <h3>Talk to Meshy Agent, live</h3>
-        <p>Grab a station and build your first model in under five minutes. Our team is on hand if you get stuck.</p>
+        <p class="mono card-k" data-i18n="booth.1k">01 · ALL DAY</p>
+        <h3 data-i18n="booth.1t">Talk to Meshy Agent, live</h3>
+        <p data-i18n="booth.1p">Grab a station and build your first model in under five minutes. Our team is on hand if you get stuck.</p>
       </article>
       <article class="card">
-        <p class="mono card-k">02 · EVERY 30 MIN</p>
-        <h3>Print a free mini</h3>
-        <p>Pick your favorite creation and we'll print a palm-sized version on the booth printers. Yours to take home.</p>
+        <p class="mono card-k" data-i18n="booth.2k">02 · EVERY 30 MIN</p>
+        <h3 data-i18n="booth.2t">Print a free mini</h3>
+        <p data-i18n="booth.2p">Pick your favorite creation and we'll print a palm-sized version on the booth printers. Yours to take home.</p>
       </article>
       <article class="card">
-        <p class="mono card-k">03 · BRING A FILE</p>
-        <h3>30-second printability check</h3>
-        <p>Have a model that keeps failing? Bring it on a USB stick. The Agent will tell you why — and fix it.</p>
+        <p class="mono card-k" data-i18n="booth.3k">03 · BRING A FILE</p>
+        <h3 data-i18n="booth.3t">30-second printability check</h3>
+        <p data-i18n="booth.3p">Have a model that keeps failing? Bring it on a USB stick. The Agent will tell you why — and fix it.</p>
       </article>
       <figure class="card map" aria-label="Hall 6 map with Booth B07 highlighted">
-        <p class="mono card-k">HALL 6 · FLOOR PLAN</p>
+        <p class="mono card-k" data-i18n="booth.mapk">HALL 6 · FLOOR PLAN</p>
         <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
           <rect x="1" y="1" width="318" height="198" fill="none" stroke="#F3F1EA" stroke-opacity=".25"/>
           <g fill="#F3F1EA" fill-opacity=".08">
@@ -154,7 +159,7 @@
           <rect x="250" y="150" width="50" height="30" fill="none" stroke="#F3F1EA" stroke-opacity=".6" stroke-dasharray="3 3"/>
           <text x="275" y="169" text-anchor="middle" fill="#F3F1EA" font-family="IBM Plex Mono" font-size="9">ENTRY</text>
         </svg>
-        <figcaption class="mono">5 min walk from the Hall 6 north entrance</figcaption>
+        <figcaption class="mono" data-i18n="booth.mapc">5 min walk from the Hall 6 north entrance</figcaption>
       </figure>
     </div>
   </section>
@@ -162,30 +167,30 @@
   <!-- VISIT -->
   <section class="visit" id="visit">
     <div class="visit-info">
-      <p class="mono eyebrow">FIG. 04 — VISIT</p>
-      <h2>Hold your idea.<br/>Booth B07.</h2>
+      <p class="mono eyebrow" data-i18n="visit.eye">FIG. 04 — VISIT</p>
+      <h2 data-i18n="visit.h2">Hold your idea.<br/>Booth B07.</h2>
       <dl class="spec mono">
-        <div><dt>EVENT</dt><dd>PRINT/LAB Expo 2027</dd></div>
-        <div><dt>DATE</dt><dd>Mar 18–20, 2027 · 10:00–18:00</dd></div>
-        <div><dt>VENUE</dt><dd>Shenzhen World Exhibition &amp; Convention Center, Hall 6</dd></div>
-        <div><dt>BOOTH</dt><dd>B07</dd></div>
+        <div><dt data-i18n="k.event">EVENT</dt><dd>PRINT/LAB Expo 2027</dd></div>
+        <div><dt data-i18n="k.date">DATE</dt><dd data-i18n="visit.date">Mar 18–20, 2027 · 10:00–18:00</dd></div>
+        <div><dt data-i18n="k.venue">VENUE</dt><dd data-i18n="visit.venue">Shenzhen World Exhibition &amp; Convention Center, Hall 6</dd></div>
+        <div><dt data-i18n="k.booth">BOOTH</dt><dd>B07</dd></div>
       </dl>
     </div>
     <form class="reserve" id="reserve" novalidate>
-      <p class="mono card-k">RESERVE A FREE PRINT SLOT</p>
-      <label>Your first name<input name="name" type="text" autocomplete="given-name" placeholder="Alex" required /></label>
+      <p class="mono card-k" data-i18n="form.k">RESERVE A FREE PRINT SLOT</p>
+      <label><span data-i18n="form.name">Your first name</span><input name="name" type="text" autocomplete="given-name" placeholder="Alex" data-i18n-ph="form.ph" required /></label>
       <fieldset>
-        <legend>Pick a day</legend>
+        <legend data-i18n="form.day">Pick a day</legend>
         <div class="days">
-          <label><input type="radio" name="day" value="Mar 18" checked /><span>Thu<br/><b>18</b></span></label>
-          <label><input type="radio" name="day" value="Mar 19" /><span>Fri<br/><b>19</b></span></label>
-          <label><input type="radio" name="day" value="Mar 20" /><span>Sat<br/><b>20</b></span></label>
+          <label><input type="radio" name="day" value="Mar 18" checked /><span><span data-i18n="form.thu">Thu</span><br/><b>18</b></span></label>
+          <label><input type="radio" name="day" value="Mar 19" /><span><span data-i18n="form.fri">Fri</span><br/><b>19</b></span></label>
+          <label><input type="radio" name="day" value="Mar 20" /><span><span data-i18n="form.sat">Sat</span><br/><b>20</b></span></label>
         </div>
       </fieldset>
-      <button class="btn btn-blue" type="submit">Reserve my slot →</button>
-      <p class="form-note mono">Demo only — nothing is sent anywhere.</p>
+      <button class="btn btn-blue" type="submit" data-i18n="form.btn">Reserve my slot →</button>
+      <p class="form-note mono" data-i18n="form.note">Demo only — nothing is sent anywhere.</p>
       <div class="ticket" id="ticket" hidden>
-        <p class="mono card-k">YOUR SLOT</p>
+        <p class="mono card-k" data-i18n="form.slot">YOUR SLOT</p>
         <p class="ticket-name" id="ticketName"></p>
         <p class="mono" id="ticketMeta"></p>
       </div>
@@ -195,7 +200,7 @@
 
 <footer class="foot mono">
   <span>Meshy Agent · PRINT/LAB Expo 2027</span>
-  <span>Event details on this page are fictional — design test.</span>
+  <span data-i18n="foot">Event details on this page are fictional — design test.</span>
 </footer>
 
 <script src="./app.js"></script>
