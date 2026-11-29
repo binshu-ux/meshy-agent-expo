@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshy Agent · Prompt in. Dragon out. · Booth B07</title>
+<style>
+/*FONTS*/
+:root{
+  --bg:#050608; --ink:#fff; --mute:rgba(255,255,255,.62);
+  --c0:#66c7ff; --c1:#66c7ff; --c2:#ebebf2; --c3:#ffb885; --c4:#ff9440; --c5:#ff8024;
+  --lime:#c5f955; --glass:rgba(8,9,15,.8);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:'Geist','PingFang SC','Hiragino Sans','Noto Sans CJK SC','Microsoft YaHei',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+a{color:inherit}
+
+/* ---------- top bar ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(16px,4vw,56px);background:linear-gradient(#050608 30%,rgba(5,6,8,0));}
+.nav img{height:30px;display:block}
+.nav .meta{font:600 13px/1 'Geist Mono';letter-spacing:.12em;color:var(--mute);text-align:right}
+.nav .meta b{color:#fff;font-weight:700}
+
+/* ---------- stage ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:76px 0 24px}
+.stageWrap{width:min(100vw,calc((100svh - 110px)*16/9));position:relative}
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:filter .8s}
+.stage.pre video{filter:brightness(1.5)}
+.stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 32% at 50% 52%,rgba(102,199,255,.16),transparent 70%);opacity:0;transition:opacity .8s}
+.stage.pre::after{opacity:1}
+.ov{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none}
+.ov *{pointer-events:none}
+.ov .hit{pointer-events:auto}
+
+/* brand block */
+#brand{position:absolute;left:84px;top:70px}
+#brand img{height:58px;display:block}
+#title{font:900 104px/.92 'Geist';letter-spacing:-.045em;margin-top:44px}
+#title span{display:block}
+#title .o{color:#ff7d24}
+#sub{font:500 24px/1.45 'Geist Mono';color:rgba(255,255,255,.85);margin-top:26px}
+#booth{position:absolute;right:84px;top:74px;text-align:right}
+#booth b{display:block;font:700 48px/1 'Geist Mono'}
+#booth i{display:block;font:600 19px/1.3 'Geist Mono';font-style:normal;letter-spacing:.06em;color:rgba(255,255,255,.7);margin-top:10px}
+
+/* prompt bar */
+#pb{position:absolute;left:0;top:0;display:flex;align-items:center;gap:16px;padding:14px 14px 14px 14px;border-radius:999px;background:rgba(7,10,17,.86);border:2px solid rgba(102,199,255,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);white-space:nowrap;box-shadow:0 0 0 rgba(102,199,255,0)}
+.badge{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 'Geist Mono';color:#07080c}
+#pb .badge{background:var(--c0)}
+#ptext{font:500 30px/1 'Geist Mono';min-width:10px}
+#caret{width:13px;height:34px;background:var(--c0);flex:none}
+#gen{flex:none;overflow:hidden;white-space:nowrap;font:700 24px/1 'Geist';letter-spacing:-.01em;color:#07080c;background:var(--c0);border:0;border-radius:999px;padding:17px 30px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:filter .15s}
+#gen:hover{filter:brightness(1.12)}
+#gen svg{width:20px;height:20px}
+#status{flex:none;display:flex;align-items:center;gap:12px;font:500 22px/1 'Geist Mono';color:rgba(255,255,255,.85);padding:0 14px 0 4px;overflow:hidden}
+#status .dot{width:12px;height:12px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);flex:none}
+
+/* summary */
+#sum{position:absolute;right:84px;display:flex;align-items:center;gap:16px;font:600 30px/1 'Geist'}
+#sum .dot{width:13px;height:13px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+#sum .t{font:700 30px/1 'Geist Mono';color:#ff8024}
+#sum .sep{opacity:.4}
+
+/* track */
+#track{position:absolute;left:96px;right:96px;top:982px;height:60px}
+#track .rail{position:absolute;left:0;right:0;top:-1px;height:3px;border-radius:2px;background:rgba(255,255,255,.12)}
+#track .fill{position:absolute;left:0;top:-1px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--c0),var(--c2) 40%,var(--c5));transform-origin:0 0}
+#track .glowhead{position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;margin-left:-9px;background:#fff;filter:blur(6px);opacity:.9}
+.node{position:absolute;top:-15px;width:30px;height:30px;margin-left:-15px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 'Geist Mono';color:#07080c;border:4px solid #000;background:#2a2d36;transition:none}
+.nlabel{position:absolute;top:26px;font:600 17px/1 'Geist Mono';letter-spacing:.14em;white-space:nowrap;color:rgba(255,255,255,.35)}
+
+/* tags */
+.tag{position:absolute;display:flex;flex-direction:column;gap:3px;padding:10px 22px 13px 10px;border-radius:24px;background:var(--glass);border:1.6px solid;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);white-space:nowrap}
+.tag .h{display:flex;align-items:center;gap:11px}
+.tag .badge{width:34px;height:34px;font-size:14px}
+.tag .n{font:600 25px/1 'Geist';letter-spacing:-.01em}
+.tag .m{font:500 19px/1 'Geist Mono'}
+.tag .d{font:400 17px/1.2 'Geist Mono';color:rgba(255,255,255,.72);padding-left:45px;margin-top:3px}
+svg#leads{position:absolute;inset:0;width:1920px;height:1080px;overflow:visible}
+
+/* ---------- below the fold ---------- */
+section.s{padding:120px clamp(20px,6vw,96px);max-width:1440px;margin:0 auto}
+.eyebrow{font:600 14px/1 'Geist Mono';letter-spacing:.18em;color:var(--c0);text-transform:uppercase}
+h2{font:900 clamp(40px,6vw,88px)/.95 'Geist';letter-spacing:-.045em;margin-top:18px}
+h2 .o{color:#ff7d24}
+.lede{font:400 clamp(17px,1.6vw,21px)/1.55 'Geist';color:var(--mute);max-width:640px;margin-top:22px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:64px}
+.step{border:1px solid rgba(255,255,255,.1);border-radius:24px;overflow:hidden;background:#0a0b10}
+.step .img{aspect-ratio:16/10;background:#000 center/cover no-repeat;border-bottom:1px solid rgba(255,255,255,.08)}
+.step .b{padding:22px 24px 26px}
+.step .k{display:flex;align-items:center;gap:12px}
+.step .k .badge{width:32px;height:32px;font-size:13px}
+.step .k span{font:600 13px/1 'Geist Mono';letter-spacing:.16em}
+.step h3{font:700 26px/1.15 'Geist';letter-spacing:-.02em;margin-top:16px}
+.step p{font:400 16px/1.55 'Geist';color:var(--mute);margin-top:10px}
+.step ul{list-style:none;margin-top:14px;display:grid;gap:7px}
+.step li{font:400 14px/1.3 'Geist Mono';color:rgba(255,255,255,.8)}
+.step .b li::before{content:'✓  ';color:var(--acc)}
+
+.visit{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:end;border-top:1px solid rgba(255,255,255,.1)}
+.boothBig{font:700 clamp(64px,11vw,168px)/.9 'Geist Mono';letter-spacing:-.03em}
+.boothBig small{display:block;font:600 clamp(14px,1.3vw,18px)/1.4 'Geist Mono';letter-spacing:.12em;color:var(--mute);margin-top:18px}
+.cta{display:inline-flex;align-items:center;gap:12px;margin-top:28px;font:700 20px/1 'Geist';color:#07080c;background:var(--lime);padding:18px 28px;border-radius:999px;text-decoration:none}
+.visit .note{font:400 16px/1.6 'Geist';color:var(--mute)}
+footer{padding:40px clamp(20px,6vw,96px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:500 13px/1.4 'Geist Mono';color:rgba(255,255,255,.4);border-top:1px solid rgba(255,255,255,.08)}
+
+/* ---------- compact (phones) ---------- */
+.mpanel{display:none}
+body.compact #brand,body.compact #pb,body.compact #sum,body.compact #track,body.compact .tag .d,body.compact .tag .n,body.compact .tag .m{display:none}
+body.compact .tag{padding:8px;border-radius:50%}
+body.compact .tag .badge{width:96px;height:96px;font-size:40px}
+body.compact #booth,body.compact .hint,body.compact .scrollcue{display:none}
+body.compact .skip{left:auto;transform:none;right:10px;top:10px;padding:7px 11px;font-size:12px}
+body.compact .mpanel{display:block;width:100%;padding:18px 18px 0}
+.mpanel .mt{font:900 40px/.95 'Geist';letter-spacing:-.04em}
+.mpanel .mt .o{color:#ff7d24}
+.mpanel .mbox{margin-top:16px;border:1.5px solid rgba(102,199,255,.8);border-radius:20px;padding:14px;background:#090c14}
+.mpanel .mbox .q{font:500 15px/1.4 'Geist Mono'}
+.mpanel button{margin-top:12px;width:100%;font:700 17px/1 'Geist';border:0;border-radius:999px;padding:15px;background:var(--c0);color:#07080c}
+.mpanel .mst{margin-top:12px;font:500 13px/1.3 'Geist Mono';color:var(--mute)}
+.mpanel ol{list-style:none;margin-top:14px;display:grid;gap:8px}
+.mpanel li{display:flex;align-items:center;gap:10px;font:500 13px/1.2 'Geist Mono';color:rgba(255,255,255,.35)}
+.mpanel li .badge{width:24px;height:24px;font-size:11px;background:#2a2d36}
+.mpanel li.on{color:#fff}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}.visit{grid-template-columns:1fr}}
+@media (max-width:640px){.steps{grid-template-columns:1fr}.nav .meta{display:none}section.s{padding:80px 20px}}
+
+
+/* ---- interaction polish ---- */
+#gen:focus-visible,.cta:focus-visible,.navcta:focus-visible,.mpanel button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#gen.idle{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(102,199,255,.55)}50%{box-shadow:0 0 0 14px rgba(102,199,255,0)}}
+#gen.loading{filter:saturate(.4) brightness(.8);cursor:progress}
+.hint{position:absolute;left:50%;top:calc(50% + 112px);transform:translateX(-50%);font:500 22px/1 'Geist Mono';color:rgba(255,255,255,.7);white-space:nowrap;transition:opacity .4s;text-shadow:0 2px 12px #000}
+.skip{position:absolute;left:50%;transform:translateX(-50%);top:20px;font:600 15px/1 'Geist Mono';letter-spacing:.1em;color:rgba(255,255,255,.7);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:10px 16px;cursor:pointer;opacity:0;transition:opacity .3s}
+.skip.show{opacity:1}
+.navR{display:flex;align-items:center;gap:20px}
+.navcta{font:700 14px/1 'Geist';color:#07080c;background:var(--lime);padding:11px 16px;border-radius:999px;text-decoration:none;white-space:nowrap}
+.scrollcue{margin-top:18px;font:600 13px/1 'Geist Mono';letter-spacing:.16em;color:rgba(255,255,255,.5);text-decoration:none;display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+.scrollcue.show{opacity:1;transform:none}
+.scrollcue span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.step{transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s}
+.step .img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.step .imgw{overflow:hidden}
+.step:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+.step:hover .img{transform:scale(1.04)}
+.cta{transition:transform .2s}.cta:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}#gen.idle{animation:none}.scrollcue span{animation:none}}
+body.render .hint,body.render .skip{display:none}
+@media (max-width:640px){.navcta{padding:9px 12px;font-size:13px}}
+
+
+/* ---- lang switch ---- */
+.lang{display:flex;gap:2px;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px}
+.lang button{font:600 12px/1 'Geist Mono';color:rgba(255,255,255,.6);background:none;border:0;border-radius:999px;padding:7px 10px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:#07080c}
+/* ---- info strip ---- */
+.info{max-width:1440px;margin:0 auto;padding:28px clamp(20px,6vw,96px) 0;display:grid;grid-template-columns:repeat(4,auto) 1fr;gap:clamp(18px,3vw,48px);align-items:end}
+.info dt{font:600 12px/1 'Geist Mono';letter-spacing:.16em;color:rgba(255,255,255,.45);text-transform:uppercase}
+.info dd{font:600 clamp(15px,1.3vw,18px)/1.35 'Geist';margin-top:8px}
+.info .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn2{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 'Geist';color:#fff;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);padding:12px 16px;border-radius:999px;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
+.btn2:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5)}
+/* ---- booth ---- */
+.boothGrid{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:18px;margin-top:56px}
+.card{border:1px solid rgba(255,255,255,.1);border-radius:24px;background:#0a0b10;padding:26px;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.28)}
+.card .k{font:600 12px/1 'Geist Mono';letter-spacing:.16em;color:var(--acc,#66c7ff)}
+.card h3{font:700 24px/1.15 'Geist';letter-spacing:-.02em;margin-top:18px}
+.card p{font:400 15.5px/1.55 'Geist';color:var(--mute);margin-top:10px}
+.card .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc,#66c7ff) 18%,transparent);margin-bottom:18px}
+.map svg{width:100%;height:auto;display:block;margin-top:16px}
+.map figcaption{font:500 13px/1.4 'Geist Mono';color:var(--mute);margin-top:12px}
+.route{stroke-dasharray:6 7;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.b07pulse{transform-origin:120px 100px;animation:bp 1.8s ease-out infinite}
+@keyframes bp{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+/* ---- reserve ---- */
+.reserve{border:1px solid rgba(255,255,255,.12);border-radius:28px;background:#0a0b10;padding:28px;display:grid;gap:16px}
+.reserve label>span,.reserve legend{font:600 12px/1 'Geist Mono';letter-spacing:.14em;color:rgba(255,255,255,.55);text-transform:uppercase}
+.reserve input[type=text]{display:block;width:100%;margin-top:10px;font:500 18px/1 'Geist';color:#fff;background:#05060a;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:15px 16px;outline:none}
+.reserve input[type=text]:focus{border-color:var(--c0);box-shadow:0 0 0 3px rgba(102,199,255,.25)}
+.reserve fieldset{border:0}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.days label{position:relative}
+.days input{position:absolute;opacity:0}
+.days span.d{display:block;text-align:center;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 6px;font:500 13px/1.3 'Geist Mono';color:rgba(255,255,255,.7);cursor:pointer;transition:all .2s}
+.days span.d b{display:block;font:700 26px/1.1 'Geist';color:#fff}
+.days input:checked+span.d{border-color:var(--lime);background:rgba(197,249,85,.1);color:var(--lime)}
+.days input:focus-visible+span.d{outline:2px solid #fff;outline-offset:2px}
+.reserve .cta{margin-top:4px;border:0;cursor:pointer;justify-content:center}
+.reserve .note2{font:500 12px/1.4 'Geist Mono';color:rgba(255,255,255,.4)}
+.err{font:500 13px/1 'Geist Mono';color:#ff8a8a;margin-top:8px;display:none}
+.ticket{border:1.5px dashed var(--lime);border-radius:18px;padding:18px;display:none;animation:tk .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes tk{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.ticket .tn{font:800 30px/1.1 'Geist';margin-top:8px}
+.ticket .tm{font:500 14px/1.4 'Geist Mono';color:var(--mute);margin-top:6px}
+@media (max-width:1100px){.boothGrid{grid-template-columns:1fr 1fr}.info{grid-template-columns:1fr 1fr}.info .acts{grid-column:1/-1;justify-content:flex-start}}
+@media (max-width:640px){.boothGrid{grid-template-columns:1fr}.lang button{padding:6px 7px}.nav .navR{gap:10px}}
+
+
+#caret.blink{animation:cb 1s steps(1) infinite}@keyframes cb{50%{opacity:0}}
+/* ---- tag hover ---- */
+.tag{cursor:default;transition:border-color .3s,box-shadow .35s,background .3s}
+.tag .ti{transition:transform .4s cubic-bezier(.2,.8,.2,1.2),opacity .3s}
+.tag .badge{transition:transform .4s cubic-bezier(.2,.8,.2,1.4),box-shadow .3s}
+.tag .x{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s cubic-bezier(.2,.7,.2,1),opacity .25s,margin .35s;font:500 16px/1.2 'Geist Mono';color:var(--acc);padding-left:45px;white-space:normal;overflow:hidden;width:0;min-width:100%}
+.tag .x>div{min-height:0;overflow:hidden}.tag .x span{opacity:.6}
+.tag.on{z-index:6;border-color:var(--acc)!important;background:rgba(12,14,22,.94);box-shadow:0 0 0 1px var(--acc),0 0 36px -4px var(--acc),0 18px 40px -10px #000}
+.tag.on .ti{transform:translateY(-4px) scale(1.04)}
+.tag.on .badge{transform:rotate(-12deg) scale(1.12);box-shadow:0 0 16px var(--acc)}
+.tag.on .x{grid-template-rows:1fr;opacity:1;margin-top:4px}
+.ov.hot .tag:not(.on) .ti{opacity:.38}
+.lead line{transition:stroke-width .25s,stroke-opacity .25s}
+.lead circle{transition:r .3s}
+.lead.on line{stroke-width:3.5;stroke-opacity:1;stroke-dasharray:8 6;animation:flow .6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.lead.on circle:first-of-type{animation:ring 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.3);opacity:0}}
+.ov.hot .lead:not(.on){opacity:.3}
+.ov.hot #sum{opacity:.35!important;transition:opacity .3s}
+.node.hl{outline:3px solid #fff;outline-offset:3px}
+.nlabel.hl{color:#fff!important}
+@media (hover:none){.tag .x{display:none}}
+@media (prefers-reduced-motion:reduce){.lead.on line,.lead.on circle{animation:none}}
+
+
+/* ---- step media ---- */
+.media{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000;border-bottom:1px solid rgba(255,255,255,.08)}
+.media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.media video{opacity:0;transition:opacity .25s}
+.step.play .media video{opacity:1}
+.hud{position:absolute;inset:0;pointer-events:none;font-family:'Geist Mono',monospace;color:#fff}
+.hud .chip{position:absolute;display:flex;align-items:center;gap:7px;font:500 11.5px/1 'Geist Mono';padding:6px 10px;border-radius:999px;background:rgba(6,8,13,.78);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1.3)}
+.hud .chip b{color:var(--acc);font-weight:600}
+.hud .off{opacity:0;transform:translateY(6px) scale(.96)}
+.hud .bar{position:absolute;left:3cqw;right:3cqw;bottom:2.6cqw;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.hud .bar i{display:block;height:100%;background:var(--acc);box-shadow:0 0 10px var(--acc);width:0}
+.hud .tick{color:var(--acc)}
+.playhint{position:absolute;right:3cqw;bottom:5.5cqw;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);transition:opacity .25s}
+.step.play .playhint,.media[data-i="0"] .playhint{opacity:0}
+.media{container-type:inline-size}
+.plan{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 0%,#0d1a2b 0%,#05070b 70%);padding:6cqw 6cqw;display:flex;flex-direction:column;gap:4.2cqw}
+.plan .pr{display:flex;align-items:center;gap:2cqw;border:1.5px solid rgba(102,199,255,.75);border-radius:999px;padding:1.6cqw 1.6cqw 1.6cqw 3cqw;font:500 2.75cqw/1 'Geist Mono';background:#070b12}
+.plan .pr .tx{flex:1;white-space:nowrap;overflow:hidden}
+.plan .pr .cu{flex:none;width:1.5cqw;height:3.4cqw;background:#66c7ff}
+.plan .pr .go{flex:none;width:6.4cqw;height:6.4cqw;border-radius:50%;display:grid;place-items:center;background:#66c7ff;transition:transform .15s,filter .2s,box-shadow .3s}
+.plan .pr .go svg{width:3.2cqw;height:3.2cqw}
+.plan .pr .go.press{transform:scale(.85);filter:brightness(1.3);box-shadow:0 0 0 2.4cqw rgba(102,199,255,.25)}
+.plan .ph{font:600 2.4cqw/1 'Geist Mono';letter-spacing:.16em;color:#66c7ff;transition:opacity .25s}
+.plan ol{list-style:none;display:grid;gap:2.6cqw;margin-top:-1.4cqw}
+.plan li{display:flex;align-items:center;gap:2.2cqw;font:500 2.9cqw/1.1 'Geist Mono';color:rgba(255,255,255,.88);transition:opacity .25s,transform .3s}
+.plan li .n{flex:none;width:4.8cqw;height:4.8cqw;border-radius:50%;display:grid;place-items:center;font:700 2.2cqw/1 'Geist Mono';color:#07080c;background:var(--c)}
+.plan li .s{margin-left:auto;font:500 2.5cqw/1 'Geist Mono';color:rgba(255,255,255,.4)}
+.plan li .s.ok{color:var(--c)}
+.plan li .line{flex:1;height:1px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 3px,transparent 3px 6px)}
+.plan .sum{margin-top:auto;display:flex;justify-content:space-between;font:500 2.5cqw/1 'Geist Mono';color:rgba(255,255,255,.55);transition:opacity .3s}
+.plan .sum b{color:#ff8024}
+.hud .chip{font-size:2.65cqw;padding:1.4cqw 2.4cqw;gap:1.6cqw}
+
+
+:lang(zh) h2,:lang(ja) h2{letter-spacing:.01em;line-height:1.18;font-weight:800;font-family:'CJKP','Geist','PingFang SC','Hiragino Sans','Noto Sans CJK SC',sans-serif}
+:lang(zh) h3,:lang(ja) h3,:lang(zh) .step p,:lang(ja) .step p,:lang(zh) .card p,:lang(ja) .card p,:lang(zh) .lede,:lang(ja) .lede,:lang(zh) .mpanel .mt,:lang(ja) .mpanel .mt{font-family:'CJKP','Geist','PingFang SC','Hiragino Sans','Noto Sans CJK SC',sans-serif}
+:lang(zh) .step h3,:lang(ja) .step h3,:lang(zh) .card h3,:lang(ja) .card h3{letter-spacing:.01em;line-height:1.3}
+:lang(zh) .lede,:lang(ja) .lede,:lang(zh) .step p,:lang(ja) .step p,:lang(zh) .card p,:lang(ja) .card p{line-height:1.75;letter-spacing:.02em}
+:lang(zh) .mpanel .mt,:lang(ja) .mpanel .mt{letter-spacing:0;line-height:1.15}
+@font-face{font-family:'CJKP';src:local('PingFang SC'),local('PingFangSC-Regular'),local('Hiragino Sans'),local('Noto Sans CJK SC'),local('NotoSansCJKsc-Regular'),local('Microsoft YaHei');unicode-range:U+3000-303F,U+FF00-FF65,U+2014,U+2026,U+201C-201D}
+@font-face{font-family:'CJKP';font-weight:700 900;src:local('PingFang SC Semibold'),local('PingFangSC-Semibold'),local('Hiragino Sans W7'),local('Noto Sans CJK SC Bold'),local('NotoSansCJKsc-Bold'),local('Microsoft YaHei Bold');unicode-range:U+3000-303F,U+FF00-FF65,U+2014,U+2026,U+201C-201D}
+:lang(zh) body,:lang(ja) body{font-family:'CJKP','Geist','PingFang SC','Hiragino Sans','Noto Sans CJK SC','Microsoft YaHei',system-ui,sans-serif}
+
+/* ---- large desktop scaling: keep proportions on 2K / 4K / ultrawide ---- */
+:root{--z:1}
+@media (min-width:2200px) and (min-height:1200px){:root{--z:1.3}}
+@media (min-width:2800px) and (min-height:1500px){:root{--z:1.6}}
+@media (min-width:3600px) and (min-height:1900px){:root{--z:2}}
+.nav,.info,.after{zoom:var(--z)}
+.hero{padding-top:calc(76px*var(--z))}
+.stageWrap{width:min(100vw,calc((100svh - 110px*var(--z))*16/9))}
+body.render .nav,body.render .info,body.render .after{zoom:1}
+/* render mode */
+body.render{background:transparent}
+body.render .nav,body.render .after,body.render footer{display:none}
+body.render .hero{padding:0;min-height:0;display:block}
+body.render .stageWrap{width:1920px}
+body.render .stage{background:transparent;width:1920px;height:1080px}
+body.render video{display:none}
+</style>
+</head>
+<body>
+<header class="nav">
+  <img src="LOGO_SRC" alt="Meshy.ai | Agent">
+  <div class="navR"><div class="meta"><b>BOOTH B07</b> · 3D PRINTING &amp; MAKER EXPO 2027</div><div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ja">日本語</button></div><a class="navcta" href="#visit" data-i="nav.cta">Visit B07</a></div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="stageWrap">
+    <div class="stage pre" id="stage">
+      <video id="vid" poster="POSTER_SRC" muted playsinline preload="auto"><source src="bg.mp4" type="video/mp4"><source src="bg.webm" type="video/webm"></video>
+      <button class="skip hit" id="skip" aria-label="Skip to result">SKIP ›</button>
+      <div class="ov" id="ov">
+        <svg id="leads"></svg>
+        <div id="brand">
+          <img src="LOGO_SRC" alt="">
+          <div id="title"><span>Prompt in.</span><span class="o">Dragon out.</span></div>
+          <div id="sub">One prompt.<br>Meshy Agent does the rest.</div>
+          </div>
+        <div id="booth"><b>BOOTH B07</b><i>3D PRINTING &amp; MAKER EXPO 2027</i></div>
+        <div class="hint" id="hint">Press Generate — watch Meshy Agent run the whole line</div>
+        <div id="tags"></div>
+        <div id="track"><div class="rail"></div><div class="fill"></div><div class="glowhead"></div></div>
+        <div id="sum"><span class="dot"></span><span>0 human steps</span><span class="sep">·</span><span class="t">6 h 54 m</span></div>
+        <div id="pb">
+          <div class="badge">00</div>
+          <div id="ptext"></div><div id="caret"></div>
+          <button id="gen" class="hit" aria-label="Generate"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z" fill="#07080c"/></svg>Generate</button>
+          <div id="status" aria-live="polite"><span class="dot"></span><span id="stxt">Meshy Agent · understanding</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <a class="scrollcue" id="cue" href="#how">SEE THE SIX STEPS <span>↓</span></a>
+  <div class="mpanel" id="mpanel">
+    <div class="mt">Prompt in.<br><span class="o">Dragon out.</span></div>
+    <div class="mbox"><div class="q">› “A dragon you can print in one piece.”</div>
+      <button id="mgen">Generate</button>
+      <div class="mst" id="mst">Tap Generate — Meshy Agent runs the whole line.</div>
+      <ol id="mlist"></ol>
+    </div>
+  </div>
+  <dl class="info" id="info">
+    <div><dt data-i="k.event">Event</dt><dd>3D Printing &amp; Maker Expo 2027</dd></div>
+    <div><dt data-i="k.date">Date</dt><dd data-i="v.date">Mar 18–20, 2027 · 10:00–18:00</dd></div>
+    <div><dt data-i="k.venue">Venue</dt><dd data-i="v.venue">Shenzhen World Exhibition &amp; Convention Center, Hall 6</dd></div>
+    <div><dt data-i="k.booth">Booth</dt><dd>B07</dd></div>
+    <div class="acts"><button class="btn2" id="ics"><span aria-hidden="true">＋</span><span data-i="a.cal">Add to calendar</span></button><a class="btn2" id="dir" target="_blank" rel="noopener"><span aria-hidden="true">↗</span><span data-i="a.dir">Directions</span></a></div>
+  </dl>
+</section>
+
+<div class="after">
+<section class="s" id="how">
+  <div class="eyebrow reveal" data-i="how.eye">How Meshy Agent works</div>
+  <h2 class="reveal" data-ih="how.h2">One sentence.<br><span class="o">Six steps. Zero hand-offs.</span></h2>
+  <p class="lede reveal" data-i="how.lede">Most 3D printing time is lost between tools: fixing meshes, checking walls, picking filament, slicing, queueing. Meshy Agent plans and runs every step itself — you only write the prompt.</p>
+  <div class="steps" id="steps"></div>
+</section>
+
+<section class="s" id="onsite">
+  <div class="eyebrow reveal" data-i="b.eye">At booth B07</div>
+  <h2 class="reveal" data-ih="b.h2">Come with an idea.<br><span class="o">Leave holding it.</span></h2>
+  <div class="boothGrid">
+    <article class="card reveal" style="--acc:#66c7ff"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#66c7ff" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></div><div class="k" data-i="b.1k">01 · ALL DAY</div><h3 data-i="b.1t">Talk to Meshy Agent, live</h3><p data-i="b.1p">Grab a station and build your first model in under five minutes. Our team is on hand if you get stuck.</p></article>
+    <article class="card reveal" style="--acc:#ff9440;transition-delay:.08s"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff9440" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></div><div class="k" data-i="b.2k">02 · EVERY 30 MIN</div><h3 data-i="b.2t">Print a free mini</h3><p data-i="b.2p">Pick your favorite creation and we'll print a palm-sized version on the booth printers. Yours to take home.</p></article>
+    <article class="card reveal" style="--acc:#ebebf2;transition-delay:.16s"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ebebf2" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div><div class="k" data-i="b.3k">03 · BRING A FILE</div><h3 data-i="b.3t">30-second printability check</h3><p data-i="b.3p">Have a model that keeps failing? Bring it on a USB stick. The Agent will tell you why — and fix it.</p></article>
+    <figure class="card map reveal" style="--acc:#c5f955;transition-delay:.24s" aria-label="Hall 6 floor plan with Booth B07 highlighted">
+      <div class="k" data-i="b.mapk">HALL 6 · FLOOR PLAN</div>
+      <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+        <rect x="1" y="1" width="318" height="198" rx="10" fill="none" stroke="#fff" stroke-opacity=".2"/>
+        <g fill="#fff" fill-opacity=".07"><rect x="20" y="20" width="60" height="40" rx="4"/><rect x="90" y="20" width="60" height="40" rx="4"/><rect x="170" y="20" width="60" height="40" rx="4"/><rect x="240" y="20" width="60" height="40" rx="4"/><rect x="20" y="80" width="60" height="40" rx="4"/><rect x="170" y="80" width="60" height="40" rx="4"/><rect x="240" y="80" width="60" height="40" rx="4"/><rect x="20" y="140" width="60" height="40" rx="4"/><rect x="90" y="140" width="60" height="40" rx="4"/><rect x="170" y="140" width="60" height="40" rx="4"/></g>
+        <path class="route" d="M275 150 V130 H160 V100 H150" fill="none" stroke="#c5f955" stroke-width="2"/>
+        <rect class="b07pulse" x="90" y="80" width="60" height="40" rx="4" fill="none" stroke="#ff8024" stroke-width="2"/>
+        <rect x="90" y="80" width="60" height="40" rx="4" fill="#ff8024"/>
+        <text x="120" y="105" text-anchor="middle" fill="#07080c" font-family="Geist Mono" font-size="13" font-weight="700">B07</text>
+        <rect x="250" y="150" width="50" height="30" rx="4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-dasharray="3 3"/>
+        <text x="275" y="169" text-anchor="middle" fill="#fff" font-family="Geist Mono" font-size="9" data-i="b.entry">N ENTRY</text>
+      </svg>
+      <figcaption data-i="b.mapc">5 min walk from the Hall 6 north entrance</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="s visit" id="visit">
+  <div>
+    <div class="eyebrow" data-i="v.eye">See it print live</div>
+    <div class="boothBig">B07<small data-i="v.small">3D PRINTING &amp; MAKER EXPO 2027 · HALL 6</small></div>
+    <p class="note" style="margin-top:28px;max-width:520px" data-i="v.note">Bring one sentence. We'll turn it into a printable model at the booth — and send it to the printer farm while you watch.</p>
+    <a class="cta" href="https://www.meshy.ai" target="_blank" rel="noopener" style="background:none;color:#fff;border:1px solid rgba(255,255,255,.3)" data-i="v.try">Try Meshy Agent online ↗</a>
+  </div>
+  <form class="reserve" id="reserve" novalidate>
+    <div class="eyebrow" style="color:var(--lime)" data-i="f.k">Reserve a free print slot</div>
+    <label><span data-i="f.name">Your first name</span><input id="fname" type="text" autocomplete="given-name" placeholder="Alex" data-iph="f.ph" required><div class="err" id="ferr" data-i="f.err">Please enter your name.</div></label>
+    <fieldset><legend data-i="f.day">Pick a day</legend>
+      <div class="days">
+        <label><input type="radio" name="day" value="18" checked><span class="d"><span data-i="f.thu">Thu</span><b>18</b></span></label>
+        <label><input type="radio" name="day" value="19"><span class="d"><span data-i="f.fri">Fri</span><b>19</b></span></label>
+        <label><input type="radio" name="day" value="20"><span class="d"><span data-i="f.sat">Sat</span><b>20</b></span></label>
+      </div></fieldset>
+    <button class="cta" type="submit" data-i="f.btn">Reserve my slot →</button>
+    <div class="ticket" id="ticket" aria-live="polite"><div class="eyebrow" style="color:var(--lime)" data-i="f.slot">Your slot</div><div class="tn" id="tname"></div><div class="tm" id="tmeta"></div></div>
+    <p class="note2" data-i="f.note">Demo only — nothing is sent anywhere.</p>
+  </form>
+</section>
+<footer><span>© 2027 Meshy · Meshy Agent</span><span data-i="foot">Event details on this page are fictional — design test.</span></footer>
+</div>
+</main>
+
+<script>
+const I18N={
+en:{plan:{e:'est. total · 0 human steps',h:'AGENT PLAN · 5 TASKS',q:'queued',ok:'planned',items:['Generate mesh','Check printability','Map to filament','Slice for FDM','Send to printer']},chk:['watertight','wall ≥ 1.2 mm','joint gap 0.3 mm','3 thin spines thickened'],done:'Done · 6 h 52 m','nav.cta':'Visit B07','k.event':'Event','k.date':'Date','k.venue':'Venue','k.booth':'Booth','v.date':'Mar 18–20, 2027 · 10:00–18:00','v.venue':'Shenzhen World Exhibition & Convention Center, Hall 6','a.cal':'Add to calendar','a.dir':'Directions',
+'how.eye':'How Meshy Agent works','how.h2':'One sentence.<br><span class="o">Six steps. Zero hand-offs.</span>','how.lede':'Most 3D printing time is lost between tools: fixing meshes, checking walls, picking filament, slicing, queueing. Meshy Agent plans and runs every step itself — you only write the prompt.',
+'b.eye':'At booth B07','b.h2':'Come with an idea.<br><span class="o">Leave holding it.</span>','b.1k':'01 · ALL DAY','b.1t':'Talk to Meshy Agent, live','b.1p':'Grab a station and build your first model in under five minutes. Our team is on hand if you get stuck.','b.2k':'02 · EVERY 30 MIN','b.2t':'Print a free mini','b.2p':"Pick your favorite creation and we'll print a palm-sized version on the booth printers. Yours to take home.",'b.3k':'03 · BRING A FILE','b.3t':'30-second printability check','b.3p':'Have a model that keeps failing? Bring it on a USB stick. The Agent will tell you why — and fix it.','b.mapk':'HALL 6 · FLOOR PLAN','b.mapc':'5 min walk from the Hall 6 north entrance','b.entry':'N ENTRY',
+'v.eye':'See it print live','v.small':'3D PRINTING & MAKER EXPO 2027 · HALL 6','v.note':"Bring one sentence. We'll turn it into a printable model at the booth — and send it to the printer farm while you watch.",'v.try':'Try Meshy Agent online ↗',
+'f.k':'Reserve a free print slot','f.name':'Your first name','f.ph':'Alex','f.err':'Please enter your name.','f.day':'Pick a day','f.thu':'Thu','f.fri':'Fri','f.sat':'Sat','f.btn':'Reserve my slot →','f.slot':'Your slot','f.note':'Demo only — nothing is sent anywhere.','f.meta':'Mar {d}, 2027 · Booth B07 · show this at the counter','foot':'Event details on this page are fictional — design test.',
+'hint':'Press Generate — watch Meshy Agent run the whole line','m.idle':'Tap Generate — Meshy Agent runs the whole line.','gen':'Generate','replay':'Replay','cue':'SEE THE SIX STEPS',
+cards:[['Understands the brief','Reads one sentence as a print job: one piece, movable joints, no assembly.',['intent: print-in-place','target: FDM · 0.12 mm']],['Generates the mesh','Meshy 7.5 builds the model and segments it into 22 articulated joints.',['41 s to first mesh','clean, watertight topology']],['Checks it like an engineer','A clay pass catches what breaks prints before plastic is wasted.',['wall ≥ 1.2 mm','joint gap 0.3 mm verified']],['Turns colour into filament','Texture is mapped onto real spools you can load today.',['silk PLA · sunset → gold','2 filaments, auto-assigned']],['Slices for the printer','Orientation and layers are chosen so nothing needs supports.',['0.12 mm layers','no supports needed']],['Prints — and reports back','The job lands on a free printer in the farm and is tracked to done.',['printer #07','6 h 52 m · finished']]]},
+zh:{plan:{e:'预计总耗时 · 无需人工',h:'AGENT 任务规划 · 5 项',q:'排队中',ok:'已规划',items:['生成网格','检查可打印性','匹配耗材','FDM 切片','派单到打印机']},chk:['模型封闭','壁厚 ≥ 1.2 mm','关节间隙 0.3 mm','3 根细背棘已加厚'],done:'完成 · 6 小时 52 分','nav.cta':'前往 B07','k.event':'展会','k.date':'日期','k.venue':'地点','k.booth':'展位','v.date':'2027 年 3 月 18–20 日 · 10:00–18:00','v.venue':'深圳国际会展中心 6 号馆','a.cal':'加入日历','a.dir':'导航到展馆',
+'how.eye':'Meshy Agent 如何工作','how.h2':'一句话，<br><span class="o">六个步骤，零交接。</span>','how.lede':'3D 打印的大部分时间，都耗在工具之间：修网格、查壁厚、选耗材、切片、排队。Meshy Agent 自己规划并跑完每一步——你只需要写下那句话。',
+'b.eye':'展位 B07 现场','b.h2':'带着想法来，<br><span class="o">拿着实物走。</span>','b.1k':'01 · 全天开放','b.1t':'现场体验 Meshy Agent','b.1p':'找一台体验机，5 分钟内做出你的第一个模型。卡住了，现场工作人员随时帮你。','b.2k':'02 · 每 30 分钟一轮','b.2t':'免费打印一个小模型','b.2p':'挑出你最喜欢的作品，我们用展位打印机打出一个巴掌大的版本，送你带回家。','b.3k':'03 · 带上你的文件','b.3t':'30 秒可打印性检查','b.3p':'模型总是打印失败？用 U 盘带过来，Agent 告诉你原因，并帮你修好。','b.mapk':'6 号馆 · 平面图','b.mapc':'从 6 号馆北入口步行约 5 分钟','b.entry':'北入口',
+'v.eye':'现场看它打印','v.small':'3D 打印与创客展 2027 · 6 号馆','v.note':'带一句话来。我们在展位把它变成可打印的模型，再当着你的面送进打印农场。','v.try':'在线试用 Meshy Agent ↗',
+'f.k':'预约免费打印时段','f.name':'你的名字','f.ph':'小林','f.err':'请填写你的名字。','f.day':'选择日期','f.thu':'周四','f.fri':'周五','f.sat':'周六','f.btn':'预约时段 →','f.slot':'你的时段','f.note':'仅为演示，不会提交任何信息。','f.meta':'2027 年 3 月 {d} 日 · 展位 B07 · 到前台出示即可','foot':'本页展会信息为虚构，仅用于设计测试。',
+'hint':'点击 Generate，看 Meshy Agent 一条龙跑完','m.idle':'点击 Generate，看 Meshy Agent 一条龙跑完。','gen':'Generate','replay':'重播','cue':'查看六个步骤',
+cards:[['读懂需求','把一句话理解成打印任务：一体成型、关节可动、免组装。',['意图：一体打印','目标：FDM · 0.12 mm']],['生成网格','Meshy 7.5 建出模型，并拆分成 22 节可动关节。',['41 秒出网格','封闭、干净的拓扑']],['像工程师一样检查','白模阶段提前找出会导致打印失败的问题，不浪费耗材。',['壁厚 ≥ 1.2 mm','关节间隙 0.3 mm 已验证']],['把颜色变成耗材','贴图对应到你今天就能装上的真实线材。',['丝光 PLA · 日落 → 金','自动分配 2 种耗材']],['为打印机切片','自动选择摆放方向和层高，整件不需要支撑。',['层高 0.12 mm','无需支撑']],['打印并回报','任务派给打印农场里空闲的机器，全程跟踪到完成。',['打印机 #07','6 小时 52 分 · 完成']]]},
+ja:{plan:{e:'合計見込み · 人の手 0',h:'AGENT プラン · 5 タスク',q:'待機中',ok:'計画済み',items:['メッシュ生成','プリント可否チェック','フィラメント割当','FDM 向けスライス','プリンターへ送信']},chk:['水密','肉厚 ≥ 1.2 mm','関節クリアランス 0.3 mm','細い背棘 3 本を補強'],done:'完了 · 6時間52分','nav.cta':'B07 へ','k.event':'イベント','k.date':'日程','k.venue':'会場','k.booth':'ブース','v.date':'2027年3月18日–20日 · 10:00–18:00','v.venue':'深圳国際会展中心（Shenzhen World）6号館','a.cal':'カレンダーに追加','a.dir':'会場への行き方',
+'how.eye':'Meshy Agent のしくみ','how.h2':'ひと言で、<br><span class="o">6ステップ。手渡しゼロ。</span>','how.lede':'3Dプリントの時間の多くは、ツールの間で失われます。メッシュ修正、肉厚チェック、フィラメント選び、スライス、順番待ち。Meshy Agent はすべてを自分で計画し実行します。あなたはプロンプトを書くだけ。',
+'b.eye':'ブース B07 で','b.h2':'アイデアを持って来て、<br><span class="o">かたちにして帰ろう。</span>','b.1k':'01 · 終日','b.1t':'Meshy Agent をその場で体験','b.1p':'体験機で、5分以内に最初のモデルをつくれます。迷ったらスタッフがサポートします。','b.2k':'02 · 30分ごと','b.2t':'ミニモデルを無料プリント','b.2p':'お気に入りの作品を、ブースのプリンターで手のひらサイズに。そのままお持ち帰りいただけます。','b.3k':'03 · データ持ち込み','b.3t':'30秒プリント診断','b.3p':'いつも失敗するモデルはありませんか？USB で持ってきてください。Agent が原因を教えて、直します。','b.mapk':'6号館 · フロアマップ','b.mapc':'6号館 北入口から徒歩約5分','b.entry':'北入口',
+'v.eye':'ライブでプリントを見る','v.small':'3D PRINTING & MAKER EXPO 2027 · 6号館','v.note':'ひと言を持ってきてください。ブースでプリント可能なモデルにして、目の前でプリンターファームへ送ります。','v.try':'Meshy Agent をオンラインで試す ↗',
+'f.k':'無料プリント枠を予約','f.name':'お名前（名）','f.ph':'ハナ','f.err':'お名前を入力してください。','f.day':'日にちを選択','f.thu':'木','f.fri':'金','f.sat':'土','f.btn':'予約する →','f.slot':'あなたの枠','f.note':'デモのため、情報は送信されません。','f.meta':'2027年3月{d}日 · ブース B07 · 受付でご提示ください','foot':'本ページのイベント情報は架空です（デザインテスト）。',
+'hint':'Generate を押して、Meshy Agent の全工程を見る','m.idle':'Generate をタップ — Meshy Agent が全工程を実行します。','gen':'Generate','replay':'もう一度','cue':'6つのステップを見る',
+cards:[['依頼を理解する','ひと言をプリントの仕事として読み解きます：一体成形、可動関節、組み立て不要。',['意図：プリントインプレイス','ターゲット：FDM · 0.12 mm']],['メッシュを生成','Meshy 7.5 がモデルを作り、22の可動関節に分割します。',['41秒で最初のメッシュ','クリーンで閉じたトポロジー']],['エンジニアのように検査','クレイ段階で、失敗の原因を樹脂を使う前に見つけます。',['肉厚 ≥ 1.2 mm','関節クリアランス 0.3 mm 確認済み']],['色をフィラメントに','テクスチャを、今すぐ使える実物のスプールに割り当てます。',['シルク PLA · サンセット → ゴールド','2色を自動割り当て']],['プリンター向けにスライス','向きとレイヤーを選び、サポート不要にします。',['0.12 mm レイヤー','サポート不要']],['プリントして報告','ファームの空いているプリンターへ送り、完了まで追跡します。',['プリンター #07','6時間52分 · 完了']]]}
+};
+
+let LANG='en';
+const PROMPT='“A dragon you can print in one piece.”';
+const ACC=['#66c7ff','#66c7ff','#ebebf2','#ffb885','#ff9440','#ff8024'];
+const STEPS=[
+ {k:'PROMPT',n:'Prompt',m:'',d:'understood',done:1.25},
+ {k:'MESH',n:'Mesh',m:'41 s',d:'22 joints · clean topology',x:'split at 22 hinge points',done:4.8,start:1.25},
+ {k:'CLAY',n:'Clay check',m:'✓',d:'watertight · wall ≥ 1.2 mm',x:'thickened 3 thin spines',done:7.3,start:4.4},
+ {k:'TEXTURE',n:'Silk PLA',m:'×2',d:'auto-mapped to 2 filaments',x:'both spools in stock',done:8.3,start:6.7},
+ {k:'SLICE',n:'Sliced',m:'0.12 mm',d:'no supports · 0.3 mm gap',x:'rotated 18° to drop supports',done:9.3,start:8.3},
+ {k:'PRINT',n:'Printing',m:'#07',d:'6 h 52 m · done',x:'farm queue → #07 was free',done:10.2,start:9.3},
+];
+const STATUS=[[0,'Meshy Agent · understanding'],[1.25,'Generating mesh…'],[4.4,'Checking printability…'],[6.7,'Mapping to filaments…'],[8.3,'Slicing…'],[9.3,'Sending to printer #07…'],[10.2,'Done · printed on #07']];
+/* anchors in 1920×1080 frame + tag placement (dx,dy of tag top-left from anchor, side) */
+const TAGS=[null,
+ {a:[702,625],o:[-582,-88]},
+ {a:[1027,465],o:[-290,-150]},
+ {a:[1278,705],o:[60,70]},
+ {a:[1302,489],o:[70,-10]},
+ {a:[1216,272],o:[-330,-120]},
+];
+const qs=new URLSearchParams(location.search);const RENDER=qs.has('render');
+if(RENDER){document.body.classList.add('render');document.documentElement.style.background='transparent'}
+const $=s=>document.querySelector(s);
+const ov=$('#ov'),vid=$('#vid');
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-clamp(x),3);          // easeOutCubic
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=clamp(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+
+/* build tags + track */
+const tagEls=[],leadEls=[];const svg=$('#leads');
+for(let i=1;i<=5;i++){const c=ACC[i],s=STEPS[i];
+ const el=document.createElement('div');el.className='tag';el.style.borderColor=c+'b3';
+ el.style.setProperty('--acc',c);el.dataset.n=i;el.innerHTML=`<div class="ti"><div class="h"><div class="badge" style="background:${c}">0${i}</div><span class="n">${s.n}</span><span class="m" style="color:${c}">${s.m}</span></div><div class="d">${s.d}</div><div class="x"><div><span>AGENT ›</span> ${s.x}</div></div></div>`;
+ $('#tags').appendChild(el);tagEls[i]=el;
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.innerHTML=`<line stroke="${c}" stroke-width="2" stroke-opacity=".85"/><circle r="17" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="1.6"/><circle r="8" fill="${c}" stroke="#000" stroke-opacity=".6" stroke-width="3.5"/>`;
+ g.style.setProperty('--acc',c);g.classList.add('lead');svg.appendChild(g);leadEls[i]=g;
+ el.addEventListener('pointerenter',()=>hot(i));el.addEventListener('pointerleave',()=>hot(0));el.addEventListener('click',()=>hot(ov.dataset.hot==i?0:i));}
+const nodes=[],labels=[];
+STEPS.forEach((s,i)=>{const x=(i/5*100)+'%';const n=document.createElement('div');n.className='node';n.style.left=x;n.textContent='0'+i;$('#track').appendChild(n);nodes.push(n);
+ const l=document.createElement('div');l.className='nlabel';l.textContent=s.k;l.style.left=x;l.style.transform=i==0?'translateX(-15px)':i==5?'translateX(calc(-100% + 15px))':'translateX(-50%)';$('#track').appendChild(l);labels.push(l)});
+const CARDS=[
+ ['Understands the brief','Reads one sentence as a print job: one piece, movable joints, no assembly.',['intent: print-in-place','target: FDM · 0.12 mm']],
+ ['Generates the mesh','Meshy 7.5 builds the model and segments it into 22 articulated joints.',['41 s to first mesh','clean, watertight topology']],
+ ['Checks it like an engineer','A clay pass catches what breaks prints before plastic is wasted.',['wall ≥ 1.2 mm','joint gap 0.3 mm verified']],
+ ['Turns colour into filament','Texture is mapped onto real spools you can load today.',['silk PLA · sunset → gold','2 filaments, auto-assigned']],
+ ['Slices for the printer','Orientation and layers are chosen so nothing needs supports.',['0.12 mm layers','no supports needed']],
+ ['Prints — and reports back','The job lands on a free printer in the farm and is tracked to done.',['printer #07','6 h 52 m · finished']]];
+const stepsEl=$('#steps');function buildCards(){stepsEl.innerHTML='';const CC=I18N[LANG].cards;STEPS.forEach((s,i)=>{const c=CC[i];const d=document.createElement('article');d.className='step';d.style.setProperty('--acc',ACC[i]);
+ d.classList.add('reveal');d.style.transitionDelay=(i%3*0.08)+'s';d.innerHTML=`<div class="media" data-i="${i}">${i===0?'':`<img src="step_0${i}.jpg?v=3" alt="" loading="lazy"><video muted playsinline preload="none" src="step_0${i}.mp4?v=3"></video>`}<div class="hud"></div><div class="playhint" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5l7 4.5-7 4.5z" fill="#fff"/></svg></div></div><div class="b"><div class="k"><div class="badge" style="background:${ACC[i]}">0${i}</div><span style="color:${ACC[i]}">${s.k}</span></div><h3>${c[0]}</h3><p>${c[1]}</p><ul>${c[2].map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;stepsEl.appendChild(d);if(window.io)io.observe(d);setupMedia(d,i)})}
+const mlist=$('#mlist');STEPS.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<span class="badge">0${i}</span>${s.k} · ${s.d}`;mlist.appendChild(li)});
+
+function hot(i){ov.dataset.hot=i||'';ov.classList.toggle('hot',!!i);
+ for(let j=1;j<=5;j++){tagEls[j].classList.toggle('on',j===i);leadEls[j].classList.toggle('on',j===i)}
+ nodes.forEach((n,k)=>n.classList.toggle('hl',k===i));labels.forEach((n,k)=>n.classList.toggle('hl',k===i))}
+
+/* ---------- step card hover animations ---------- */
+const HUDS={
+0:{dur:3.6,build(h,lang){const P=PROMPT;const plan=I18N[lang].plan||I18N.en.plan;
+  h.innerHTML=`<div class="plan"><div class="pr"><span class="tx"></span><span class="cu"></span><span class="go"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z" fill="#07080c"/></svg></span></div><div class="ph">${plan.h}</div><ol>${plan.items.map((x,k)=>`<li style="--c:${ACC[k+1]}"><span class="n">0${k+1}</span>${x}<span class="line"></span><span class="s">${plan.q}</span></li>`).join('')}</ol><div class="sum"><span>${plan.e}</span><b>≈ 6 h 54 m</b></div></div>`;
+  const sm=h.querySelector('.sum'),tx=h.querySelector('.tx'),go=h.querySelector('.go'),cu=h.querySelector('.cu'),lis=[...h.querySelectorAll('li')],ss=[...h.querySelectorAll('li .s')],ph=h.querySelector('.ph');
+  return t=>{const n=Math.round(P.length*clamp(t/1.6));tx.textContent=P.slice(0,n);cu.style.opacity=t<1.9?(Math.floor(t*3)%2?.2:1):0;
+   go.classList.toggle('press',t>1.75&&t<1.9);ph.style.opacity=t>1.95?1:0;
+   lis.forEach((l,k)=>{const a=2.0+k*.18;l.style.opacity=t>a?1:0;l.style.transform=`translateX(${t>a?0:-8}px)`;const ok=t>a+.35;ss[k].textContent=ok?'✓ '+plan.ok:plan.q;ss[k].classList.toggle('ok',ok)});sm.style.opacity=t>3.1?1:0}}},
+1:{build(h){h.innerHTML=`<div class="chip" style="left:3cqw;top:3.0cqw">◷ <b class="ha">0.0 s</b></div><div class="chip" style="left:3cqw;top:10.2cqw">△ <b class="hb">0</b> tris</div><div class="chip off hc" style="left:3cqw;top:17.4cqw">⛓ <b>22</b> joints</div><div class="bar"><i></i></div>`;
+  const a=h.querySelector('.ha'),b=h.querySelector('.hb'),c=h.querySelector('.hc'),bar=h.querySelector('.bar i');
+  return t=>{const p=clamp(t/0.85);a.textContent=(41*p).toFixed(1)+' s';b.textContent=Math.round(486*p)+'K';c.classList.toggle('off',t<0.88);bar.style.width=p*100+'%'}}},
+2:{build(h,lang){const L=(I18N[lang].chk||I18N.en.chk);h.innerHTML=L.map((x,k)=>`<div class="chip off" style="left:3cqw;top:${3+k*7.2}cqw"><span class="tick">✓</span>${x}</div>`).join('')+'<div class="bar"><i></i></div>';
+  const cs=[...h.querySelectorAll('.chip')],bar=h.querySelector('.bar i');
+  return t=>{cs.forEach((c,k)=>c.classList.toggle('off',t<0.3+k*0.2));bar.style.width=clamp((t-0.05)/0.8)*100+'%'}}},
+3:{build(h){h.innerHTML=`<div class="chip off ha" style="left:3cqw;top:3.0cqw"><i style="width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#ff3a08,#ff8a1a)"></i>Silk PLA · <b>Sunset</b></div><div class="chip off hb" style="left:3cqw;top:10.2cqw"><i style="width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#ffb030,#ffd98a)"></i>Silk PLA · <b>Gold</b></div><div class="chip off hc" style="left:3cqw;top:17.4cqw">texture → <b>2 filaments</b></div><div class="bar"><i></i></div>`;
+  const [a,b,c]=['.ha','.hb','.hc'].map(q=>h.querySelector(q)),bar=h.querySelector('.bar i');
+  return t=>{a.classList.toggle('off',t<0.28);b.classList.toggle('off',t<0.42);c.classList.toggle('off',t<0.85);bar.style.width=clamp((t-0.38)/0.5)*100+'%'}}},
+4:{build(h){h.innerHTML=`<div class="chip" style="left:3cqw;top:3.0cqw">layer <b class="ha">0</b> / 216</div><div class="chip" style="left:3cqw;top:10.2cqw">0.12 mm · supports <b>0</b></div><div class="bar"><i></i></div>`;
+  const a=h.querySelector('.ha'),bar=h.querySelector('.bar i');
+  return t=>{const p=clamp(t/0.95);const q=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;a.textContent=Math.round(216*q);bar.style.width=(p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2)*100+'%'}}},
+5:{build(h,lang){h.innerHTML=`<div class="chip" style="left:3cqw;top:3.0cqw">Printer <b>#07</b> · <b class="ha">96%</b></div><div class="chip off hc" style="left:3cqw;top:10.2cqw"><span class="tick">✓</span>${(I18N[lang].done||I18N.en.done)}</div><div class="bar"><i></i></div>`;
+  const a=h.querySelector('.ha'),c=h.querySelector('.hc'),bar=h.querySelector('.bar i');
+  return t=>{const p=96+4*clamp(t/0.35);a.textContent=Math.round(p)+'%';bar.style.width=p+'%';c.classList.toggle('off',t<0.5)}}}
+};
+const hoverable=matchMedia('(hover:hover)').matches;
+function setupMedia(card,i){const m=card.querySelector('.media'),h=m.querySelector('.hud'),v=m.querySelector('video');const H=HUDS[i];const draw=H.build(h,LANG);
+ let raf=0,t0=0,on=false;
+ const show=t=>draw(i===0?t:t);
+ const idle=()=>{card.classList.remove('play');i===0?draw(99):draw(1)};
+ idle();
+ function tick(){if(!on)return;if(i===0){const t=(performance.now()-t0)/1000;draw(t);if(t<H.dur)raf=requestAnimationFrame(tick)}else{const d=v.duration||3;draw(v.currentTime/d);if(!v.paused&&!v.ended)raf=requestAnimationFrame(tick);else draw(1)}}
+ function play(){if(reduce)return;on=true;card.classList.add('play');cancelAnimationFrame(raf);
+  if(i===0){t0=performance.now();draw(0);raf=requestAnimationFrame(tick);return}
+  if(v.preload==='none'){v.preload='auto'}draw(0);try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(()=>{});raf=requestAnimationFrame(tick)}
+ function stop(){on=false;cancelAnimationFrame(raf);if(v)v.pause();idle()}
+ if(v){v.addEventListener('ended',()=>{draw(1)});v.addEventListener('play',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)})}
+ if(hoverable){card.addEventListener('pointerenter',play);card.addEventListener('pointerleave',stop);card.addEventListener('focusin',play);card.addEventListener('focusout',stop);card.tabIndex=0}
+ else{let played=false;new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){if(!played||!on){played=true;play()}}else if(!e.isIntersecting&&on)stop()}),{threshold:[0,.6]}).observe(card);card.addEventListener('click',play)}
+ if(v)card.addEventListener('pointerenter',()=>{if(v.preload!=='auto'){v.preload='auto';v.load()}},{once:true})
+}
+
+/* place tags (needs layout once) */
+function placeTags(){for(let i=1;i<=5;i++){const T=TAGS[i],el=tagEls[i];const x=T.a[0]+T.o[0],y=T.a[1]+T.o[1];el.style.left=x+'px';el.style.top=y+'px';el.style.bottom='auto';
+ const w=el.offsetWidth,h=el.offsetHeight;if(y+h>720){el.style.top='auto';el.style.bottom=(1080-y-h)+'px'}const sx=T.o[0]<0?x+w:x;const sy=y+Math.min(Math.max(T.a[1]-y,24),h-24);
+ const ln=leadEls[i].children[0];ln.setAttribute('x1',sx);ln.setAttribute('y1',sy);ln.setAttribute('x2',T.a[0]);ln.setAttribute('y2',T.a[1]);
+ leadEls[i].children[1].setAttribute('cx',T.a[0]);leadEls[i].children[1].setAttribute('cy',T.a[1]);leadEls[i].children[2].setAttribute('cx',T.a[0]);leadEls[i].children[2].setAttribute('cy',T.a[1]);}}
+
+/* ---------- the timeline: everything is a pure function of t (seconds) ---------- */
+const T_CLICK=1.1,T_MOVE=[1.15,1.8],T_TAG=10.45,T_BRAND=11.05,T_SUM=11.9;
+let pbW0=0,pbW1=0;
+function setT(t){
+ // prompt typing
+ const n=Math.round(PROMPT.length*prog(t,0.2,0.95));if(!window.__typing)$('#ptext').textContent=PROMPT.slice(0,n);
+ if(!$('#caret').classList.contains('blink')||t>1.1)$('#caret').style.opacity=(t<1.8?(Math.floor(t*2.4)%2?0.25:1):0);
+ // button → status
+ const press=t>T_CLICK-0.08&&t<T_CLICK+0.1;const gen=$('#gen');
+ const gp=prog(t,T_CLICK,T_CLICK+0.3);
+ gen.style.transform=`scale(${press?0.93:1})`;gen.style.display=gp>=1?'none':'flex';gen.style.opacity=1-gp;
+ const st=$('#status');st.style.display=gp>0?'flex':'none';st.style.opacity=gp;st.style.maxWidth=(eio(gp)*440)+'px';
+ gen.style.maxWidth=((1-eio(gp))*220)+'px';gen.style.paddingLeft=gen.style.paddingRight=((1-eio(gp))*30)+'px';
+ let s=STATUS[0][1];for(const [a,b] of STATUS)if(t>=a)s=b;$('#stxt').textContent=s;
+ // prompt bar move: centre → bottom-left
+ const pb=$('#pb');const W=pb.offsetWidth,H=pb.offsetHeight;
+ const m=eio(prog(t,T_MOVE[0],T_MOVE[1]));
+ pb.style.left=(960*(1-m)+84*m)+'px';pb.style.top=(580*(1-m)+842*m)+'px';
+ pb.style.transform=`translate(${-50*(1-m)}%,${-50*(1-m)}%)`;
+ pb.style.opacity=eo(prog(t,0,0.25));
+ pb.style.boxShadow=`0 0 ${40*(1-m)*gp}px rgba(102,199,255,${.55*(1-m)*gp})`;
+ // track
+ const tr=$('#track');tr.style.opacity=eo(prog(t,1.4,1.9));
+ let p=0;for(let i=1;i<6;i++){const s=STEPS[i];const a=STEPS[i-1].done,b=s.done;if(t>=b)p=i/5;else if(t>a){p=(i-1+prog(t,a,b))/5;break}else break}
+ tr.querySelector('.fill').style.width=(p*100)+'%';const gh=tr.querySelector('.glowhead');gh.style.left=(p*100)+'%';gh.style.opacity=(t>1.3&&t<10.4)?.9:0;
+ STEPS.forEach((s,i)=>{const on=t>=s.done;const act=!on&&t>=(s.start??0)&&t>1.25;
+  nodes[i].style.background=on?ACC[i]:act?'#0b0d12':'#2a2d36';nodes[i].style.color=on?'#07080c':ACC[i];
+  nodes[i].style.borderColor=act?ACC[i]:'#000';nodes[i].style.boxShadow=act?`0 0 ${10+8*Math.sin(t*8)}px ${ACC[i]}`:on?`0 0 10px ${ACC[i]}88`:'none';
+  labels[i].style.color=on||act?ACC[i]:'rgba(255,255,255,.35)';
+  const pop=back(prog(t,s.done,s.done+0.35));nodes[i].style.transform=on?`scale(${0.7+0.3*pop})`:'scale(1)';
+  mlist.children[i].classList.toggle('on',on)});
+ // tags
+ for(let i=1;i<=5;i++){const k=prog(t,T_TAG+(i-1)*0.16,T_TAG+(i-1)*0.16+0.5);const e=back(k);
+  tagEls[i].style.opacity=eo(k);tagEls[i].style.pointerEvents=(!RENDER&&k>=1)?'auto':'none';tagEls[i].style.transform=`translateY(${(1-eo(k))*18}px) scale(${0.92+0.08*e})`;
+  const g=leadEls[i];const kl=prog(t,T_TAG+(i-1)*0.16-0.12,T_TAG+(i-1)*0.16+0.25);g.style.opacity=eo(kl);
+  g.children[1].setAttribute('r',17+10*(1-eo(kl)));}
+ // brand + summary
+ const b=$('#brand');b.style.opacity=eo(prog(t,T_BRAND,T_BRAND+0.7));
+ [...b.children].forEach((c,i)=>{const k=eo(prog(t,T_BRAND+i*0.12,T_BRAND+i*0.12+0.7));c.style.opacity=k;c.style.transform=`translateY(${(1-k)*24}px)`});
+ const bo=$('#booth');const kb=eo(prog(t,T_BRAND+0.3,T_BRAND+1.0));bo.style.opacity=kb;bo.style.transform=`translateY(${(1-kb)*-16}px)`;
+ const sm=$('#sum');const ks=eo(prog(t,T_SUM,T_SUM+0.6));sm.style.opacity=ks;sm.style.top=(842+H/2-sm.offsetHeight/2+(1-ks)*14)+'px';
+ if(!RENDER)$('#hint').style.opacity=(t<=1.05&&!window.__ended)?(typed?1:0):0;
+ $('#mst').textContent=t<1.1?T_('m.idle'):s;
+}
+window.setT=setT;
+
+
+/* ---------- i18n ---------- */
+function T_(k){return (I18N[LANG]&&I18N[LANG][k])??I18N.en[k]}
+function applyLang(l,user){LANG=I18N[l]?l:'en';document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T_(e.dataset.i));
+ document.querySelectorAll('[data-ih]').forEach(e=>e.innerHTML=T_(e.dataset.ih));
+ document.querySelectorAll('[data-iph]').forEach(e=>e.placeholder=T_(e.dataset.iph));
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
+ $('#hint').textContent=T_('hint');$('#cue').firstChild.textContent=T_('cue')+' ';
+ if(window.__ended)$('#mgen').textContent=T_('replay');else $('#mgen').textContent=T_('gen');
+ buildCards();if(user)document.querySelectorAll('#steps .reveal').forEach(e=>e.classList.add('in'));
+ $('#dir').href=LANG==='zh'?'https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E5%9B%BD%E9%99%85%E4%BC%9A%E5%B1%95%E4%B8%AD%E5%BF%83':'https://www.google.com/maps/search/?api=1&query=Shenzhen+World+Exhibition+%26+Convention+Center';
+ try{localStorage.setItem('lang',LANG)}catch(e){}}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.l,true)));
+let L0='en';try{L0=localStorage.getItem('lang')||''}catch(e){}
+if(!L0){const n=(navigator.language||'en').toLowerCase();L0=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en'}
+if(qs.get('lang'))L0=qs.get('lang');
+/* ---------- calendar (.ics) ---------- */
+$('#ics').addEventListener('click',()=>{const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Meshy//Expo B07//EN','BEGIN:VEVENT','UID:meshy-b07-2027@meshy.ai','DTSTAMP:20261130T000000Z','DTSTART;TZID=Asia/Shanghai:20270318T100000','DTEND;TZID=Asia/Shanghai:20270318T180000','RRULE:FREQ=DAILY;COUNT=3','SUMMARY:Meshy Agent · Booth B07 · 3D Printing & Maker Expo 2027','LOCATION:Shenzhen World Exhibition & Convention Center\\, Hall 6\\, Booth B07','DESCRIPTION:Bring one sentence. Leave with a printed model.','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='Meshy-Agent-B07.ics';document.body.appendChild(a);a.click();a.remove()});
+/* ---------- reserve (demo) ---------- */
+$('#reserve').addEventListener('submit',e=>{e.preventDefault();const n=$('#fname').value.trim();
+ if(!n){$('#ferr').style.display='block';$('#fname').focus();return}$('#ferr').style.display='none';
+ const d=document.querySelector('input[name=day]:checked').value;const tk=$('#ticket');
+ $('#tname').textContent=n+' · B07-'+d+String(Math.floor(Math.random()*90+10));$('#tmeta').textContent=T_('f.meta').replace('{d}',d);
+ tk.style.display='none';void tk.offsetWidth;tk.style.display='block'});
+$('#fname').addEventListener('input',()=>{$('#ferr').style.display='none'});
+
+/* ---------- web playback ---------- */
+const VSTART=1.12,VEND=14.9;
+let playing=false,raf=0,typed=false,ready=false;window.__ended=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(){const w=$('#stage').clientWidth;ov.style.transform=`scale(${w/1920})`;document.body.classList.toggle('compact',!RENDER&&w<760)}
+function loop(){setT(vid.currentTime);if(!vid.paused&&!vid.ended)raf=requestAnimationFrame(loop)}
+function finish(){playing=false;window.__ended=true;cancelAnimationFrame(raf);$('#gen').classList.remove('idle');setT(15);const k=$('#skip');k.textContent='REPLAY ↻';k.setAttribute('aria-label','Replay');k.classList.add('show');$('#cue').classList.add('show');$('#mgen').textContent=T_('replay')}
+function start(){if(playing)return;
+ if(reduce){window.__ended=true;finish();return}
+ if(!ready){$('#gen').classList.add('loading');vid.addEventListener('canplaythrough',start,{once:true});vid.load&&vid.preload!=='auto'&&vid.load();return}
+ window.__typing=false;$('#caret').classList.remove('blink');$('#caret').style.opacity='';$('#gen').style.opacity='';$('#gen').classList.remove('loading','idle');$('#hint').style.opacity=0;$('#stage').classList.remove('pre');
+ playing=true;window.__ended=false;$('#mgen').textContent=T_('gen');const k=$('#skip');k.textContent='SKIP ›';k.setAttribute('aria-label','Skip to result');
+ vid.currentTime=VSTART;setT(VSTART);$('#skip').classList.add('show');
+ const p=vid.play();if(p&&p.catch)p.catch(()=>{playing=false});cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+vid.addEventListener('canplaythrough',()=>{ready=true;$('#gen').classList.remove('loading')});
+vid.addEventListener('ended',finish);
+vid.addEventListener('timeupdate',()=>{if(playing&&vid.currentTime>=VEND)vid.pause(),finish()});
+$('#gen').addEventListener('click',start);$('#mgen').addEventListener('click',start);
+$('#skip').addEventListener('click',()=>{if(window.__ended){start();return}else{vid.pause();finish()}});
+addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&document.activeElement===document.body&&window.scrollY<200){e.preventDefault();start()}});
+/* intro: type the prompt once on load, then invite the click */
+function intro(){if(RENDER)return;
+ const pt=$('#ptext');setT(1.0);const fullW=pt.offsetWidth;pt.style.minWidth=fullW+'px';
+ const gen=$('#gen');window.__typing=true;setT(0.15);pt.textContent='';gen.style.opacity=.35;
+ $('#caret').classList.add('blink');
+ if(reduce){window.__typing=false;setT(1.0);typed=true;gen.style.opacity=1;return}
+ let i=0;const go=()=>{if(!window.__typing)return;i++;pt.textContent=PROMPT.slice(0,i);
+  if(i<PROMPT.length)setTimeout(go,45+Math.random()*55+(PROMPT[i-1]===' '?40:0));
+  else setTimeout(()=>{window.__typing=false;typed=true;gen.style.opacity=1;gen.classList.add('idle');$('#hint').style.opacity=1},250)};
+ setTimeout(go,900)}
+/* hint visibility follows prompt state */
+/* reveal on scroll */
+const io=window.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+if(!RENDER)applyLang(L0);
+/* pause if hero scrolled away, resume when back */
+new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting&&playing)vid.pause();else if(e.isIntersecting&&playing&&vid.paused){vid.play();raf=requestAnimationFrame(loop)}}),{threshold:.35}).observe($('#stage'));
+addEventListener('resize',fit);
+window.__ready=document.fonts.ready.then(()=>{placeTags();fit();if(RENDER)setT(0);else{vid.currentTime=1.0;intro()}return true});
+fit();placeTags();setT(RENDER?0:0.15);
+</script>
+</body>
+</html>

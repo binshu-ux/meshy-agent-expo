@@ -1,33 +1,15 @@
-# Meshy Agent × PRINT/LAB Expo 2027
+# Meshy Agent × 3D Printing & Maker Expo 2027 · Booth B07
 
-Event landing page for Meshy Agent at a (fictional) 3D-printing / maker expo — part 2B of the Meshy creative visual designer test.
+Event landing page for Meshy Agent (creative visual designer test, part 2B). Continues key visual **B v11.3 — "Prompt in. Dragon out."**: one articulated dragon that is mesh → clay → silk-PLA print along its body.
 
-**Concept — "Hold your idea."** The same object is shown in three states at once: a sentence, a mesh still being generated, and a physical print. The hero uses the v8 key visual (Meshy 7.5 model → Blender → Nano Banana Pro); the live demo below turns that idea into an interaction.
+## Interaction
+- **Generate**: the prompt types itself in; press *Generate* and the 15 s Cycles-rendered sequence plays — the dragon grows as a mesh, sweeps to clay, then to silk PLA. The prompt bar, status text, 00–05 pipeline track and the five Agent tags are DOM, driven by the same timeline function as the video (`setT(t)`), so they stay pixel-sharp and in sync. Skip / Replay available.
+- **Tag hover**: lifts the tag, glows in its stage colour, animates the leader line and reveals the Agent's own decision ("AGENT › rotated 18° to drop supports").
+- Below the fold: six-step explainer, what you can do at B07 (live stations, free mini print every 30 min, 30-second printability check), Hall 6 map with route, add-to-calendar (.ics), directions, demo slot reservation.
+- EN / 中文 / 日本語 (remembered), responsive 1920 → 390, `prefers-reduced-motion` respected; the video pauses when scrolled away.
 
-## What's on the page
+## Pipeline
+Lovart (Nano Banana Pro) reference → Meshy 7.5 model → Blender 5.2 Cycles animation (1920×1080, 24 fps) → UI layer as HTML rendered frame-by-frame with Playwright → ffmpeg composite. The same HTML is the web page.
 
-- **Hero** — full-bleed key visual, the Meshy Agent prompt bar and event details. Official Meshy.ai logo.
-- **Prompt → print demo (three.js).** Pick a prompt, Meshy Agent replies, three printability checks tick off (wall thickness, supports, export format), then the model prints layer by layer: printed part in blue PLA with layer lines, the rest as a wireframe ghost, with a moving nozzle and cut ring. Drag the slider to scrub any layer; drag the model to rotate.
-- **How it works** — Describe → Refine in conversation → Make it printable.
-- **At the booth** — live Agent stations, free mini prints, printability check, hall map.
-- **Visit** — event details and a demo slot-reservation form (front-end only; nothing is sent).
-
-Three languages (EN / 中文 / 日本語) with CJK-specific typography; the choice is remembered. Responsive from 1920 down to 390 px (tablet gets its own stacked hero); respects `prefers-reduced-motion`.
-
-## Notes
-
-- Demo objects are procedurally generated (revolved surfaces) so the page stays light; the hero image is the Meshy-generated dragon.
-- Layer lines are drawn at a stylised density (with derivative-based fading to avoid moiré); the UI shows the real layer count (82 mm @ 0.2 mm = 410 layers).
-- All event details are fictional.
-
-## Run locally
-
-```bash
-npm install
-npm run build
-python3 -m http.server 8765   # open http://localhost:8765
-```
-
-## AI tools used
-
-Built with Claude (Cowork) as a coding partner: page structure, three.js scene and CSS were written with AI assistance and reviewed/adjusted through multi-width screenshot checks. Concept, visual direction and design decisions follow the key visual created in Figma.
+## Build
+`source/src.html` + `source/build.py` → `index.html` (fonts and logo inlined). Event details are fictional.
